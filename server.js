@@ -23,7 +23,10 @@ async function baglan() {
     gonder({ tip: 'yorum', id: kimlik(d), ad: isim(d), metin });
   });
   // Hediye = sadece destek tablosu; oyunu etkilemez. Seri hediyelerde yalnızca bitişi say.
-  tiktok.on('gift', (d) => { if (d.giftType === 1 && !d.repeatEnd) return; gonder({ tip: 'hediye', id: kimlik(d), ad: isim(d), elmas: (d.diamondCount || 0) * (d.repeatCount || 1) }); });
+  tiktok.on('gift', (d) => {
+    if (d.giftType === 1 && !d.repeatEnd) return;
+    gonder({ tip: 'hediye', id: kimlik(d), ad: isim(d), elmas: (d.diamondCount || 0) * (d.repeatCount || 1) });
+  });
   tiktok.on('disconnected', tekrar);
   tiktok.on('streamEnd', tekrar);
   tiktok.on('error', (e) => console.log('Hata:', e.message || e));
@@ -53,4 +56,16 @@ setInterval(() => istemciler.forEach((r) => r.write(': ping\n\n')), 25000); // b
 
 http.createServer((req, res) => {
   if (req.url === '/olaylar') {
-    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'n
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+    });
+    istemciler.add(res);
+    res.write(`data: ${JSON.stringify({ tip: 'durum', bagli })}\n\n`);
+    req.on('close', () => istemciler.delete(res));
+    return;
+  }
+  if (!sayfa) sayfayiHazirla();
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': sayfa.length });
+  res.end(sayfa);
+}).listen(process.env.PORT || 3000, baglan);
