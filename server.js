@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebcastPushConnection } = require('tiktok-live-connector');
 
-const KULLANICI = process.env.TIKTOK_USER || 'ssimurgg'; // yayın açan TikTok hesabı
+const KULLANICI = process.env.TIKTOK_USERNAME || 'ssimurgg'; // yayın açan TikTok hesabı
 const istemciler = new Set();
 let bagli = false;
 
