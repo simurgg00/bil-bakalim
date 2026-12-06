@@ -1,7 +1,9 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { WebcastPushConnection } = require('tiktok-live-connector');
+const { WebcastPushConnection, SignConfig } = require('tiktok-live-connector');
+
+SignConfig.apiKey = process.env.SIGN_API_KEY; // Euler Stream imza anahtarı
 
 const KULLANICI = process.env.TIKTOK_USERNAME || 'ssimurgg'; // yayın açan TikTok hesabı
 const istemciler = new Set();
