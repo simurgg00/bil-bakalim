@@ -9,14 +9,19 @@ let bagli = false;
 const gonder = (veri) => istemciler.forEach((r) => r.write(`data: ${JSON.stringify(veri)}\n\n`));
 const durum = (d) => { bagli = d; gonder({ tip: 'durum', bagli }); };
 
+const kimlik = (d) => { const u = d.user || {}; return String(d.uniqueId || u.uniqueId || u.displayId || u.userId || u.id || u.nickname || ''); };
+const isim = (d) => { const u = d.user || {}; return d.nickname || u.nickname || kimlik(d); };
+
 async function baglan() {
   const { TikTokLiveConnection } = await import('tiktok-live-connector');
   const tiktok = new TikTokLiveConnection(KULLANICI, { signApiKey: process.env.SIGN_API_KEY });
   let bitti = false;
   const tekrar = () => { if (bitti) return; bitti = true; durum(false); setTimeout(baglan, 15000); };
-  const kimlik = (d) => d.uniqueId || (d.user && d.user.uniqueId);
-  const isim = (d) => d.nickname || (d.user && d.user.nickname) || kimlik(d);
-  tiktok.on('chat', (d) => { console.log('YORUM:', JSON.stringify(d).slice(0, 600)); gonder({ tip: 'yorum', id: kimlik(d), ad: isim(d), metin: d.comment }); });
+  tiktok.on('chat', (d) => {
+    const metin = d.comment || d.content || '';
+    console.log('YORUM:', kimlik(d), '|', isim(d), '|', metin, '| alanlar:', Object.keys(d.user || {}).slice(0, 12).join(','));
+    gonder({ tip: 'yorum', id: kimlik(d), ad: isim(d), metin });
+  });
   // Hediye = sadece destek tablosu; oyunu etkilemez. Seri hediyelerde yalnızca bitişi say.
   tiktok.on('gift', (d) => { if (d.giftType === 1 && !d.repeatEnd) return; gonder({ tip: 'hediye', id: kimlik(d), ad: isim(d), elmas: (d.diamondCount || 0) * (d.repeatCount || 1) }); });
   tiktok.on('disconnected', tekrar);
