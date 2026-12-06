@@ -1,512 +1,1441 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Bil Bakalım</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0d3b2a;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:560px;min-height:100dvh;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}
-#durum{font-size:12px;background:#0004;border-radius:20px;padding:4px 10px}
-.bar{height:10px;background:#fff2;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#7cf5c4}
-small{opacity:.8}
-#kagit{position:relative;background:#0004;border-radius:16px;aspect-ratio:1;max-height:52vh;overflow:hidden}
-#foto{width:100%;height:100%;object-fit:contain;display:block}#odul{z-index:1}
-#kazanan{display:none;position:absolute;inset:auto 10px 10px;z-index:2;flex-direction:column;align-items:center;gap:2px;background:#ffd84d;color:#0d3b2a;border-radius:16px;padding:14px;text-align:center;box-shadow:0 8px 30px #000a;animation:cik .4s ease-out}
-#kazanan b{font-size:34px;max-width:100%;overflow-wrap:anywhere;line-height:1.15}#kazanan span{font-weight:800}#kazanan em{font-style:normal;font-weight:700}
-@keyframes cik{from{transform:scale(.4);opacity:0}}
-#kurulum{display:flex;flex-direction:column;gap:10px;background:#0004;border-radius:14px;padding:14px}
-#liste{display:flex;flex-direction:column;gap:8px}#liste div{display:flex;gap:8px;align-items:center}#liste img{width:56px;height:56px;object-fit:cover;border-radius:8px}
-#oyun{display:none;flex-direction:column;gap:10px}
-#odul{position:absolute;right:8px;top:8px;background:#ffd84d;color:#0d3b2a;font-weight:800;font-size:13px;padding:5px 9px;border-radius:8px}
-#yanlis{position:absolute;left:10px;bottom:8px;right:10px;color:#ff9b9b;font-weight:700;text-decoration:line-through;white-space:nowrap;overflow:hidden;word-spacing:8px}
-#kutular{display:flex;justify-content:center;gap:4px}
-#kutular b{flex:1;max-width:44px;height:48px;min-width:0;background:#fff;color:#0d3b2a;border-radius:10px;display:grid;place-items:center;font-size:22px}
-#mesaj{background:#ffd84d;color:#0d3b2a;border-radius:30px;padding:11px;text-align:center;font-weight:800}
-ol{list-style-position:inside;background:#0003;border-radius:14px;padding:10px 14px;line-height:1.7;min-height:60px}
-#form{display:flex;gap:8px}input{flex:1;min-width:0;border:0;border-radius:10px;padding:11px;font-size:16px}
-button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;background:#7cf5c4;color:#0d3b2a}
-#sesdugme{align-self:center}
-#sifirla{background:#fff2;color:#fff;font-weight:400;font-size:12px;align-self:center}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bil Bakalım — Futbolcu Tahmin Yarışması</title>
+  <style>
+    :root {
+      --bg1: #071124;
+      --bg2: #0d2244;
+      --panel: rgba(12, 29, 58, 0.86);
+      --border: rgba(125, 211, 252, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --glow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
 
-/* Bil Bakalım görünümü */
-body{background:radial-gradient(circle at 50% -10%,#1f8a54,#0a3122 55%,#041a12) fixed;min-height:100dvh}
-#oyun{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
-#oyun section,#oyun aside{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
-#orta{order:-1}
-h1{text-align:center;font-size:clamp(28px,5vw,48px);font-weight:900;font-style:italic;letter-spacing:1px;text-shadow:0 4px 0 #0007;line-height:1.05}h1 i{color:#ffd84d}
-h2{font-size:18px;text-align:center}
-#kagit{border:3px solid #ffd84d;box-shadow:0 0 28px #ffd84d55;background:#02140d;max-height:none}
-#odul{font-size:14px}
-#mesaj{background:linear-gradient(#ffe57a,#ffc22e);box-shadow:0 4px 0 #a97700}
-#sure{height:16px;border:2px solid #fff5}
-#metin{text-align:center;font-weight:700;min-height:22px}
-#kutular b{box-shadow:0 4px 0 #9bb5a8}
-#tablo{list-style:none;padding:0;background:none;display:flex;flex-direction:column;gap:6px;counter-reset:s;line-height:1.3}
-#tablo li{counter-increment:s;background:#ffffff1a;border-radius:10px;padding:8px 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
-#tablo li::before{content:counter(s) ". "}
-#tablo li:nth-child(-n+3){color:#0a3122;font-weight:900}
-#tablo li:nth-child(1){background:#ffd84d}#tablo li:nth-child(1)::before{content:"🥇 "}
-#tablo li:nth-child(2){background:#dfe6ee}#tablo li:nth-child(2)::before{content:"🥈 "}
-#tablo li:nth-child(3){background:#f0b27a}#tablo li:nth-child(3)::before{content:"🥉 "}
-#tablo:empty::after{content:"İlk puanı sen al!";text-align:center;opacity:.8}
-#destek{list-style:none;padding:0;background:none;display:flex;flex-direction:column;gap:5px;line-height:1.3}
-#destek li{background:#ff7ab833;border:1px solid #ff7ab866;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
-#destek:empty::after{content:"Destek verenler burada görünür";text-align:center;opacity:.6;font-size:12px}
-#destekmsg{display:none;position:absolute;left:8px;top:8px;max-width:62%;z-index:2;background:#ff7ab8;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;animation:cik .4s ease-out;overflow-wrap:anywhere}
-#ayar{display:flex;gap:6px;justify-content:center}#ayar button{font-size:11px;padding:7px 10px;background:#fff2;color:#fff}
-@media (orientation:landscape){
- main{max-width:none;height:100dvh;min-height:0;padding:10px 14px;overflow:auto}
- #oyun{flex:1;min-height:0;grid-template-columns:minmax(0,36fr) minmax(0,40fr) minmax(0,24fr);grid-template-rows:minmax(0,1fr);align-content:stretch;gap:14px}
- #orta{order:0;justify-content:center;gap:2.2vh}
- #kagit{aspect-ratio:auto;flex:1;min-height:0}#foto{position:absolute;inset:0}
- h1{font-size:clamp(24px,min(4.6vw,10vh),64px)}
- header{font-size:clamp(13px,1.8vw,20px)}
- #mesaj{font-size:clamp(13px,1.6vw,20px);padding:1.6vh 10px}
- #kutular b{height:clamp(30px,11vh,64px);font-size:clamp(15px,2.6vw,30px)}
- #tablo{flex:1;min-height:0;overflow:hidden;gap:1.2vh}#tablo li{padding:1.3vh 8px;font-size:clamp(12px,1.5vw,18px)}
- #form input{padding:7px;font-size:14px}#form button{padding:7px 9px}
-}
+    body.retro {
+      --bg1: #161006;
+      --bg2: #2b1d08;
+      --panel: rgba(34, 22, 6, 0.9);
+      --border: rgba(251, 191, 36, 0.3);
+      --text: #fef3c7;
+      --muted: #d6b97b;
+      --accent: #fbbf24;
+      --accent2: #a3e635;
+      --warn: #fb923c;
+      --danger: #f87171;
+      --glow: 0 0 28px rgba(251, 191, 36, 0.25);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-/* TEMA: Stadyum gecesi (lacivert + neon) */
-body{background:radial-gradient(ellipse at 50% -15%,#24479e,#0b1a4d 50%,#040a24 100%) fixed}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 34% 55% at 10% -5%,#ffffff2e,transparent 70%),radial-gradient(ellipse 34% 55% at 90% -5%,#ffffff2e,transparent 70%),radial-gradient(ellipse 60% 20% at 50% 112%,#35e0ff22,transparent 70%)}
-h1{text-shadow:0 0 22px #35e0ff77,0 4px 0 #0008}h1 i{color:#35e0ff;text-shadow:0 0 24px #35e0ffaa,0 4px 0 #0008}
-#kagit{border:3px solid #35e0ff;box-shadow:0 0 34px #35e0ff88,inset 0 0 26px #35e0ff22;background:#020716}
-#odul{background:#35e0ff;color:#04122e;box-shadow:0 0 14px #35e0ff99}
-#mesaj{background:linear-gradient(#7aeeff,#25b9e6);color:#04122e;box-shadow:0 4px 0 #0b6f93,0 0 22px #35e0ff66}
-.bar{background:#ffffff1f}.bar i{background:linear-gradient(90deg,#35e0ff,#7affd4)}
-#sure{border:2px solid #35e0ff66}
-#kutular b{background:linear-gradient(#ffffff,#d9ecff);color:#0b1a4d;box-shadow:0 4px 0 #6f9bd6,0 0 10px #35e0ff44}
-#metin{color:#bff1ff}
-#seri{color:#7aeeff}
-#tablo li{background:#ffffff1a;border:1px solid #35e0ff33}
-#destek li{border-color:#35e0ff55;background:#35e0ff1f}
-#durum{background:#35e0ff22;border:1px solid #35e0ff55}
-#kurulum{background:#0a1a4daa;border:1px solid #35e0ff44}
-button{background:#35e0ff;color:#04122e}#ayar button,#sifirla{background:#ffffff22;color:#fff}
-h2{color:#bff1ff}
-/* LOGO */
-h1.logo{display:flex;flex-direction:column;align-items:center;gap:.35em;font-style:italic;font-weight:900;line-height:1;letter-spacing:0;font-size:clamp(24px,min(3.6vw,8.6vh),58px);text-shadow:none;margin:.1em 0 .2em;transform:rotate(-1.5deg)}
-h1.logo .satir{display:flex;align-items:center;justify-content:center;gap:.2em;max-width:100%}
-h1.logo .bil{font-size:1.2em;color:#fff;letter-spacing:.02em;text-shadow:0 .03em 0 #dbe8ff,0 .06em 0 #a9c1ee,0 .09em 0 #7b9ad6,0 .12em 0 #4d6db8,0 .15em 0 #0b1a4d,0 .22em .22em #000a,0 0 .55em #35e0ff77}
-h1.logo .top{font-size:.95em;display:inline-block;animation:don 7s linear infinite;filter:drop-shadow(0 0 .3em #35e0ffcc)}
-h1.logo .bak{position:relative;overflow:hidden;color:#04122e;background:linear-gradient(#a4f3ff,#25b9e6 70%,#1894c4);padding:.03em .3em .09em;transform:skewX(-9deg);border-radius:.14em;border:.05em solid #effcff;box-shadow:0 .08em 0 #0b6f93,0 0 .7em #35e0ffbb;letter-spacing:.05em;animation:nabiz 2.4s ease-in-out infinite}
-h1.logo .bak::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-45%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);animation:isik 3.4s ease-in-out infinite}
-h1.logo .alt{font-size:.27em;letter-spacing:.32em;font-style:normal;font-weight:800;color:#bff1ff;text-shadow:0 0 .8em #35e0ff99;white-space:nowrap}
-@keyframes don{to{transform:rotate(360deg)}}
-@keyframes isik{0%,35%{left:-45%}100%{left:145%}}
-@keyframes nabiz{0%,100%{box-shadow:0 .08em 0 #0b6f93,0 0 .5em #35e0ff88}50%{box-shadow:0 .08em 0 #0b6f93,0 0 1em #35e0ffee}}
-/* Başlıklar */
-h2{display:flex;align-items:center;gap:.6em;letter-spacing:.06em;text-transform:uppercase;font-weight:900}
-h2::before,h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#35e0ffaa);border-radius:2px}h2::after{transform:scaleX(-1)}
-#tur{background:#35e0ff22;border:1px solid #35e0ff66;border-radius:20px;padding:4px 12px;font-size:.85em;letter-spacing:.05em}
-/* TEMA: Retro skorbord (siyah + kehribar LED) */
-body.skor{--k:#ffb000;font-family:ui-monospace,"SF Mono","Courier New",monospace;background:radial-gradient(ellipse at 50% 40%,#1a1200,#070500 75%) fixed}
-body.skor::before{background:radial-gradient(#ffb0001a 1px,transparent 1.6px) 0 0/6px 6px,repeating-linear-gradient(0deg,transparent 0 3px,#00000030 3px 4px)}
-body.skor h1.logo .bil{font-style:normal;color:#ffb000;font-family:ui-monospace,"Courier New",monospace;letter-spacing:.06em;text-shadow:0 0 .35em #ffb000cc,0 0 1em #ff880088,0 .05em 0 #7a4a00}
-body.skor h1.logo .bak{font-family:ui-monospace,"Courier New",monospace;transform:none;background:#100a00;color:#ffb000;border:.06em solid #ffb000;border-radius:.1em;letter-spacing:.12em;text-shadow:0 0 .4em #ffb000cc;box-shadow:inset 0 0 .6em #ffb00044,0 0 .8em #ffb00077;animation:none}
-body.skor h1.logo .bak::after{background:linear-gradient(100deg,transparent,#ffb00055,transparent)}
-body.skor h1.logo .alt{color:#ffb000;font-family:ui-monospace,"Courier New",monospace;text-shadow:0 0 .8em #ffb000aa}
-body.skor h1.logo .top{filter:drop-shadow(0 0 .3em #ffb000cc)}
-body.skor #kagit{border:6px ridge #5b5b5b;background:#000;box-shadow:0 0 0 3px #141414,0 12px 30px #000,inset 0 0 30px #ffb00018}
-body.skor #odul{background:#100a00;color:#ffb000;border:1px solid #ffb000;box-shadow:0 0 12px #ffb00066;font-family:inherit;text-shadow:0 0 6px #ffb000}
-body.skor #mesaj{background:#100a00;color:#ffb000;border:2px solid #ffb000;border-radius:8px;box-shadow:inset 0 0 20px #ffb00033,0 0 16px #ffb00055;text-shadow:0 0 8px #ffb000;font-family:inherit;letter-spacing:.03em}
-body.skor .bar{background:#1a1200;border:1px solid #6b4a00}
-body.skor .bar i{background:repeating-linear-gradient(90deg,#ffb000 0 8px,transparent 8px 11px);box-shadow:0 0 10px #ffb000aa}
-body.skor #sure{border:2px solid #6b4a00}
-body.skor #kutular b{background:#100a00;color:#ffb000;border:2px solid #5a3d00;border-radius:6px;box-shadow:inset 0 0 14px #000,0 0 12px #ffb00033;text-shadow:0 0 10px #ffb000;font-family:inherit}
-body.skor #metin{color:#ffcf5c;text-shadow:0 0 8px #ffb00088}
-body.skor #seri{color:#ffd36b;text-shadow:0 0 10px #ffb000}
-body.skor h2{color:#ffb000;text-shadow:0 0 8px #ffb00088}
-body.skor h2::before,body.skor h2::after{background:linear-gradient(90deg,transparent,#ffb000aa)}
-body.skor #tablo li{background:#100a00;color:#ffb000;border:1px solid #5a3d00;border-radius:6px;text-shadow:0 0 8px #ffb00088}
-body.skor #tablo li:nth-child(1){background:#ffb000;color:#120c00;text-shadow:none;border-color:#ffd36b}
-body.skor #tablo li:nth-child(2){background:#7a5500;color:#ffe3a0;text-shadow:none}
-body.skor #tablo li:nth-child(3){background:#4d3500;color:#ffd27a;text-shadow:none}
-body.skor #destek li{background:#100a00;color:#ffb000;border:1px solid #5a3d00}
-body.skor #tur,body.skor #durum{background:#100a00;color:#ffb000;border:1px solid #6b4a00}
-body.skor #kurulum{background:#100a00;border:1px solid #6b4a00}
-body.skor button{background:#ffb000;color:#120c00;font-family:inherit}
-body.skor #ayar button,body.skor #sifirla{background:#1a1200;color:#ffb000;border:1px solid #6b4a00}
-body.skor #destekmsg{background:#100a00;color:#ffb000;border:2px solid #ffb000;box-shadow:0 0 20px #ffb00077,inset 0 0 16px #ffb00033;text-shadow:0 0 8px #ffb000}
-body.skor #destekmsg{font-size:clamp(12px,1.3vw,17px);padding:8px 14px}body.skor #mesaj{font-size:clamp(12px,1.3vw,17px)}body.skor #tablo li{font-size:clamp(12px,1.3vw,16px)}body.skor #ayar button{font-size:10px;padding:6px 8px}
-/* Süre azalırken titreme */
-@keyframes titre{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-.4deg)}50%{transform:translate(3px,-2px) rotate(.4deg)}75%{transform:translate(-2px,-3px) rotate(-.2deg)}}
-@keyframes kirmizi{0%,100%{box-shadow:0 0 22px #ff3b3b88}50%{box-shadow:0 0 52px #ff3b3bee}}
-body.son10 #kagit{border-color:#ff4d4d;animation:titre .3s linear infinite,kirmizi .6s ease-in-out infinite}
-body.son10 #sure i{background:#ff5a5a}
-body.son10 #kutular b{box-shadow:0 4px 0 #ff9b9b}
-body.son3 #kagit{animation:titre .12s linear infinite,kirmizi .3s ease-in-out infinite}
-/* Destekçiye teşekkür */
-#destekmsg{left:10px;right:10px;top:12px;max-width:none;width:fit-content;margin:0 auto;text-align:center;white-space:pre-line;line-height:1.25;font-size:clamp(15px,1.9vw,26px);padding:10px 18px;border-radius:16px;background:linear-gradient(#ff9fd0,#ff5aa5);box-shadow:0 6px 24px #000a,0 0 24px #ff7ab8aa;border:2px solid #fff8;animation:cik .45s cubic-bezier(.2,1.6,.4,1)}
-/* Bilenin ismi */
-#kazanan{background:linear-gradient(110deg,#ffd84d 20%,#fff6b8 45%,#ffd84d 70%);background-size:220% 100%;border:3px solid #fff;box-shadow:0 8px 34px #000a,0 0 40px #ffd84dcc;animation:cik .5s cubic-bezier(.2,1.6,.4,1),parla 1.6s linear infinite;gap:4px}
-#kazanan span{font-size:clamp(12px,1.5vw,20px);letter-spacing:2px;font-weight:900}
-#kazanan b{font-size:clamp(28px,3.8vw,50px);line-height:1.05;animation:zipla .7s ease-in-out infinite alternate;text-shadow:0 3px 0 #fff9}
-#kazanan em{font-size:clamp(12px,1.4vw,19px)}
-@keyframes zipla{from{transform:scale(1) rotate(-1.5deg)}to{transform:scale(1.1) rotate(1.5deg)}}
-@keyframes parla{to{background-position:-220% 0}}
-.kf{position:absolute;top:-16px;width:9px;height:15px;z-index:3;animation:dus linear forwards;pointer-events:none}
-@keyframes dus{to{transform:translateY(110vh) rotate(720deg)}}
-#seri{text-align:center;font-weight:900;color:#ffd84d;font-size:clamp(14px,1.8vw,22px);text-shadow:0 2px 0 #0007;animation:cik .4s ease-out}#seri:empty{display:none}
-</style></head><body><main>
-<div id="kurulum"><b>📷 Futbolcu fotoğraflarını seç</b><input type="file" id="dosyalar" accept="image/*" multiple><div id="liste"></div><datalist id="oyuncular"></datalist><button type="button" id="basla">Oyunu başlat</button><span id="uyari"></span></div>
-<div id="oyun">
-<section id="sol"><div id="kagit"><img id="foto" alt=""><div id="odul"></div><div id="yanlis"></div><div id="destekmsg"></div><div id="kazanan"><span>🏆 İlk bilen</span><b></b><em></em></div></div></section>
-<section id="orta"><h1 class="logo"><span class="satir"><span class="top">⚽</span><span class="bil">BİL</span><span class="bak">BAKALIM</span></span><span class="alt">✦ FUTBOLCU TAHMİN YARIŞMASI ✦</span></h1><div id="mesaj"></div>
-<header><span id="tur"></span><span id="durum">Deneme modu</span></header>
-<div class="bar" id="sure"><i></i></div>
-<div id="kutular"></div><div id="metin"></div><div id="seri"></div></section>
-<aside><h2>🏆 Şampiyonlar</h2><ol id="tablo"></ol><h2 style="font-size:14px">💛 Destekçiler</h2><ol id="destek"></ol>
-<div id="form"><input id="tahmin" placeholder="Deneme tahmini yaz" autocomplete="off"><button type="button" id="gonder">Gönder</button></div>
-<div id="ayar"><button type="button" id="sesdugme">🔊 Ses açık</button><button type="button" id="temadugme">🎨 Tema</button><button id="sifirla">Puanları sıfırla</button></div></aside>
-</div></main>
-<script>
-const $=id=>document.getElementById(id);
-// [ad, fotoğraf, kabul edilen diğer yazımlar]
-let OYUNCULAR=[];
-const DIGER={'Vinicius Junior':['vinicius','vini'],'Cristiano Ronaldo':['cristiano','cr7'],'Lautaro Martinez':['lautaro'],'Muhammed Salah':['mohamed salah','muhammed','salah'],'Lamine Yamal':['lamine'],'Torreira':['toreira'],'Ederson':['edersin'],'Guendouzi':['gundouzi'],'Oh Hyeongyu':['hyeon gyu','oh hyeon gyu','hyeon','oh hyeon'],'Khvicha Kvaratskhelia':['kvara','kvaratskelia','kvaraskhelia','kvaratshkelia','kvicha'],'Barış Alper Yılmaz':['baris alper'],'Bafetimbi Gomis':['gomis','gemisi','gemis'],'Ibrahimovic':['zlatan','ibra','ibrahimović'],'Hakan Çalhanoğlu':['hakan','calhanoglu','calanoglu'],'Ferdi Kadıoğlu':['ferdi','kadioglu'],'Alex':['alex de souza','alex de sauza'],'Deniz Undav':['ondan','deniz ondan','undav'],'Gheorghe Hagi':['hagi','george hagi','georghe hagi'],'Nathan Ake':['nathan','ake'],'Van Persie':['persie','robin van persie','vanpersie'],'Trossard':['leandro trossard'],'Mert Hakan Yandaş':['mert hakan','yandas'],'Dia Saba':['saba','diyar saba'],'Tuncay Şanlı':['tuncay','sanli'],'Wesley Sneijder':['sneijder','sneider','snayder'],'Vedat Muriqi':['muriqi','vedat','muric'],'Oosterwolde':['osterwolde','jayden','oosterwold'],'İrfan Can Kahveci':['irfancan','irfan can','irfan','kahveci'],'Yunus Akgün':['yunus','akgun'],'Jude Bellingham':['jude','belingham'],'Diomande':['diomand','yan diomande'],'Ernest Muçi':['muci','ernest']};
-// Sesler (dosya gerekmez)
-let ses,sesAcik=true,sonTik=-1;
-function sesAc(){try{ses||=new(window.AudioContext||window.webkitAudioContext)();ses.resume()}catch{}}
-function nota(f,gecikme,sure,tip='sine',g=.3){if(!ses||!sesAcik)return;const t=ses.currentTime+gecikme,o=ses.createOscillator(),k=ses.createGain();o.type=tip;o.frequency.value=f;k.gain.setValueAtTime(.0001,t);k.gain.exponentialRampToValueAtTime(g,t+.008);k.gain.exponentialRampToValueAtTime(.0001,t+sure);o.connect(k).connect(ses.destination);o.start(t);o.stop(t+sure+.05)}
-function tik(g){const kalan=SURE-g,adim=Math.floor(kalan<=10?g*2:g);if(adim===sonTik)return;sonTik=adim;nota(adim%2?1500:1100,0,.05,'square',kalan<=10?.22:.12)}
-function zafer(){[523,659,784,1047].forEach((f,i)=>nota(f,i*.11,.25,'triangle'));[1047,1319,1568].forEach(f=>nota(f,.48,.9,'triangle',.18));[2093,2637,3136].forEach((f,i)=>nota(f,.6+i*.08,.3,'sine',.1))}
-document.addEventListener('pointerdown',sesAc);
-const SURE=45, BEKLE=6;
-const tr=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/\p{M}|['’]/gu,'').replace(/-/g,' ').replace(/\s+/g,' ').trim();
-const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
-// En az 4 harf; 6+ harfte 1, 11+ harfte 2 yazım hatası kabul
-const esles=(t,c)=>{c=tr(c);if(c.length<4)return false;if(c===t)return true;const m=c.length>=11?2:c.length>=6?1:0;return m>0&&Math.abs(c.length-t.length)<=m&&lev(c,t)<=m};
-const KUFUR_TAM=new Set(['amk','aq','amq','pic','mk','sg']);
-const KUFUR_PARCA=['orospu','yarrak','yarak','siktir','sikeyim','sikerim','sikik','gotveren','gotunu','piclik','pezevenk','ibne','gavat','kahpe','amcik','amcuk','aminakoy','aminakod','fuck','shit','bitch','nigg','cunt','porn'];
-const kufur=s=>{const t=tr(String(s||'')).replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/@/g,'a').replace(/[^a-z ]/g,'');return t.split(' ').some(w=>KUFUR_TAM.has(w))||KUFUR_PARCA.some(x=>t.replace(/ /g,'').includes(x))};
-let puan={};try{puan=JSON.parse(localStorage.futbolcubil)||{}}catch{}
-let deste=[],kelime,tur=1,no=0,bas,sonHarf,deger,acik,bitti,yanlislar;
-function karistir(){const a=[...OYUNCULAR];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function yeni(){
- if(++no>5){no=1;tur++}
- if(!deste.length)deste=karistir();
- kelime=deste.pop();bas=performance.now();deger=12;odul();acik=new Set();sonHarf=bas;$('metin').textContent='';bitti=false;sonTik=-1;yanlislar=[];$('kazanan').style.display='none';
- $('tur').textContent=`${tur}. tur • Soru ${no}/5`;$('yanlis').textContent='';kaynak=new Image();kaynak.src=kelime[1];sonAdim=-1;$('foto').src=BOS;
- $('mesaj').textContent='Bu futbolcu kim? Tahminini yoruma yaz';kutular();
-}
-function odul(){$('odul').textContent=`İlk bilen ${deger} puan alır`}
-function kutular(){$('kutular').replaceChildren(...[...kelime[0]].map((h,i)=>{const b=document.createElement('b');if(h===' ')b.style.visibility='hidden';b.textContent=bitti||acik.has(i)?h.toLocaleUpperCase('tr'):'';return b}))}
-let seriId=null,seri=0;
-function seriGoster(){$('seri').textContent=seri>1?`🔥 ${seri} SERİ: ${puan[seriId]?.ad||''}`:''}
-const SEVINC=['EFSANE!','ÇOK HIZLI!','ŞAMPİYON!','MAŞALLAH!','BOMBA GİBİ!','TEBRİKLER!','NASIL BİLDİN!'];
-function konfeti(){const k=$('kagit');for(let i=0;i<46;i++){const e=document.createElement('i');e.className='kf';e.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)`;k.append(e);setTimeout(()=>e.remove(),4200)}}
-function tesekkur(){[784,988,1175,1568].forEach((f,i)=>nota(f,i*.09,.3,'sine',.2))}
-const BOS='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',ADIM=10;
-let kaynak=new Image(),sonAdim=-1;const kanvas=document.createElement('canvas');
-// Fotoğraf bulanık değil, piksel piksel açılır: kareler küçüldükçe netleşir
-function ciz(oran){const adim=Math.min(ADIM,Math.floor(oran*ADIM));if(adim===sonAdim||!kaynak.complete||!kaynak.naturalWidth)return;sonAdim=adim;const f=$('foto');
- if(adim>=ADIM){f.style.imageRendering='auto';f.src=kelime[1];return}
- const w=Math.max(4,Math.round(10*Math.pow(kaynak.naturalWidth/10,adim/ADIM))),h=Math.max(4,Math.round(w*kaynak.naturalHeight/kaynak.naturalWidth));
- kanvas.width=w;kanvas.height=h;const x=kanvas.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(kaynak,0,0,w,h);f.style.imageRendering='pixelated';f.src=kanvas.toDataURL()}
-function tablo(){$('tablo').replaceChildren(...Object.values(puan).sort((a,b)=>b.p-a.p).slice(0,5).map(o=>{const li=document.createElement('li');li.textContent=`${o.ad} — ${o.p} puan`;return li}))}
-let destek={};try{destek=JSON.parse(localStorage.futbolcudestek)||{}}catch{}
-function destekTablo(){$('destek').replaceChildren(...Object.values(destek).sort((a,b)=>b.e-a.e).slice(0,3).map(o=>{const li=document.createElement('li');li.textContent=`💛 ${o.ad} — ${o.e} 💎`;return li}))}
-function destekle(id,ad,elmas){if(kufur(ad))ad='İzleyici';const o=destek[id]||={ad,e:0};o.ad=ad;o.e+=elmas||0;try{localStorage.futbolcudestek=JSON.stringify(destek)}catch{}destekTablo();
- const m=$('destekmsg');m.textContent=`💛 Teşekkürler ${ad}!${elmas?`\n${elmas} 💎 desteğin için çok sağ ol`:''}`;m.style.display='none';void m.offsetWidth;m.style.display='block';tesekkur();clearTimeout(destekle.t);destekle.t=setTimeout(()=>m.style.display='none',5500)}
-function bitir(mesaj){document.body.classList.remove('son10','son3');bitti=true;kutular();ciz(1);$('mesaj').textContent=mesaj;setTimeout(yeni,BEKLE*1000)}
-function yorum(id,ad,metin){
- if(!kelime||bitti)return;if(kufur(ad))ad='İzleyici';const t=tr(metin).replace(/[.!?]+$/,'');
- if([kelime[0],...kelime[2]].some(c=>esles(t,c))){if(id===seriId)seri++;else{seriId=id;seri=1}const bonus=seri>1?Math.min(seri-1,5)*2:0;const o=puan[id]||={ad,p:0};o.ad=ad;o.p+=deger+bonus;try{localStorage.futbolcubil=JSON.stringify(puan)}catch{}tablo();const z=$('kazanan');z.querySelector('span').textContent='🏆 İLK BİLEN • '+SEVINC[Math.random()*SEVINC.length|0];z.querySelector('b').textContent=ad;z.querySelector('em').textContent=`${kelime[0]} • +${deger+bonus} puan`+(seri>1?` • 🔥 ${seri} seri (+${bonus} bonus)`:'');z.style.display='none';void z.offsetWidth;z.style.display='flex';konfeti();zafer();seriGoster();bitir(`🎉🔥 ${ad} bildi! ${kelime[0]} (+${deger+bonus})`)}
- else if(/^[a-z ]{2,20}$/.test(t)&&!kufur(t)&&!yanlislar.includes(t)){yanlislar=[t,...yanlislar].slice(0,4);$('yanlis').textContent=yanlislar.join('  ')}
-}
-function dongu(){
- if(!bitti){const n=performance.now(),g=(n-bas)/1000;
-  $('sure').firstChild.style.width=Math.max(0,100-g/SURE*100)+'%';document.body.classList.toggle('son10',SURE-g<=10);document.body.classList.toggle('son3',SURE-g<=3);
-  if(n-sonHarf>=9000&&deger>4){sonHarf+=9000;deger-=2;odul();const k=[...kelime[0]].map((h,x)=>h===' '||acik.has(x)?-1:x).filter(x=>x>=0);if(k.length>2){acik.add(k[Math.random()*k.length|0]);kutular()}}
-  if(g>=SURE/2&&kelime[3])$('metin').textContent='💡 '+kelime[3];
-  if(g<SURE)tik(g);
-  ciz(Math.min(1,g/(SURE*.6)));
-  if(g>=SURE){seriId=null;seri=0;seriGoster()}if(g>=SURE)bitir(`⏰ Süre bitti! Cevap: ${kelime[0]}`)}
- requestAnimationFrame(dongu)
-}
-const yolla=()=>{yorum('deneme','Deneme',$('tahmin').value);$('tahmin').value=''};
-$('gonder').onclick=yolla;$('tahmin').onkeydown=e=>{if(e.key==='Enter')yolla()};
-$('sesdugme').onclick=()=>{sesAcik=!sesAcik;$('sesdugme').textContent=sesAcik?'🔊 Ses açık':'🔇 Ses kapalı'};
-const TEMA_ADLARI=['Stadyum gecesi','Retro skorbord'];let temaNo=0;try{temaNo=+localStorage.futbolcutema||0}catch{}
-function temaUygula(){document.body.classList.toggle('skor',temaNo===1);$('temadugme').textContent='🎨 '+TEMA_ADLARI[temaNo]}
-function temaDegis(){temaNo=(temaNo+1)%TEMA_ADLARI.length;try{localStorage.futbolcutema=temaNo}catch{}temaUygula()}
-temaUygula();$('temadugme').onclick=temaDegis;
-document.addEventListener('keydown',e=>{if((e.key==='t'||e.key==='T')&&!/INPUT|TEXTAREA/.test(e.target.tagName))temaDegis()});
-$('sifirla').onclick=()=>{seriId=null;seri=0;seriGoster();puan={};try{delete localStorage.futbolcubil;delete localStorage.futbolcudestek}catch{}destek={};tablo();destekTablo()};
-if(location.protocol.startsWith('http')){
- const es=new EventSource('/olaylar');
- es.onmessage=e=>{const d=JSON.parse(e.data);
-  if(d.tip==='yorum')yorum(d.id,d.ad,d.metin);else if(d.tip==='hediye')destekle(d.id,d.ad,d.elmas);
-  else{$('durum').textContent=d.bagli?'🟢 Bağlı':'🔴 Yayın bekleniyor';$('form').style.display=d.bagli?'none':'flex';$('ayar').style.display=d.bagli?'none':'flex'}};
-}
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1) 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 36px;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
 
-// Hazır futbolcu listesi: adın ilk harflerini yaz, öneri çıksın; seçince ipucu otomatik dolar
-const ULKE={ar:'Arjantinli',br:'Brezilyalı',fr:'Fransız',es:'İspanyol',pt:'Portekizli',en:'İngiliz',de:'Alman',nl:'Hollandalı',be:'Belçikalı',it:'İtalyan',hr:'Hırvat',uy:'Uruguaylı',tr:'Milli',ba:'Bosnalı',rs:'Sırp',pl:'Polonyalı',ma:'Faslı',ci:'Fildişili',ng:'Nijeryalı',ro:'Romen',cm:'Kamerunlu',co:'Kolombiyalı',at:'Avusturyalı',sn:'Senegalli',dz:'Cezayirli',kr:'Güney Koreli',jp:'Japon',gh:'Ganalı',ga:'Gabonlu',se:'İsveçli',dk:'Danimarkalı',no:'Norveçli',ch:'İsviçreli',ge:'Gürcü',mx:'Meksikalı',cl:'Şilili',us:'Amerikalı',wl:'Gallı',sc:'İskoç',cz:'Çek',ua:'Ukraynalı',ru:'Rus'};
-const POZ={k:'kaleci',s:'stoper',b:'bek',o:'orta saha',y:'oyun kurucu',a:'kanat oyuncusu',f:'golcü',h:'hücum oyuncusu'};
-const LISTE=`Kylian Mbappe|fr|f
-Antoine Griezmann|fr|f
-Karim Benzema|fr|f
-Paul Pogba|fr|o
-N'Golo Kante|fr|o
-Aurelien Tchouameni|fr|o
-Eduardo Camavinga|fr|o
-Ousmane Dembele|fr|a
-Michael Olise|fr|a
-Marcus Thuram|fr|f
-Olivier Giroud|fr|f
-Raphael Varane|fr|s
-William Saliba|fr|s
-Theo Hernandez|fr|b
-Mike Maignan|fr|k
-Hugo Lloris|fr|k
-Zinedine Zidane|fr|y
-Thierry Henry|fr|f
-Franck Ribery|fr|a
-Allan Saint-Maximin|fr|a
-Nicolas Anelka|fr|f
-Pedri|es|o
-Gavi|es|o
-Rodri|es|o
-Dani Olmo|es|y
-Nico Williams|es|a
-Alvaro Morata|es|f
-Sergio Ramos|es|s
-Gerard Pique|es|s
-Andres Iniesta|es|o
-Xavi|es|o
-Sergio Busquets|es|o
-Iker Casillas|es|k
-David de Gea|es|k
-Dani Carvajal|es|b
-Marc Cucurella|es|b
-Fabian Ruiz|es|o
-David Villa|es|f
-Fernando Torres|es|f
-Cesc Fabregas|es|o
-Carles Puyol|es|s
-Xabi Alonso|es|o
-Raul|es|f
-Jude Bellingham|en|o
-Phil Foden|en|y
-Bukayo Saka|en|a
-Declan Rice|en|o
-Jack Grealish|en|a
-Raheem Sterling|en|a
-Marcus Rashford|en|a
-Trent Alexander-Arnold|en|b
-John Stones|en|s
-Harry Maguire|en|s
-Kyle Walker|en|b
-Jordan Pickford|en|k
-Wayne Rooney|en|f
-David Beckham|en|o
-Steven Gerrard|en|o
-Cole Palmer|en|y
-Jadon Sancho|en|a
-Mason Mount|en|o
-Kai Havertz|de|o
-Jamal Musiala|de|y
-Florian Wirtz|de|y
-Toni Kroos|de|o
-Joshua Kimmich|de|o
-Thomas Muller|de|f
-Leroy Sane|de|a
-Antonio Rudiger|de|s
-Marc-Andre ter Stegen|de|k
-Mesut Ozil|de|y
-Ilkay Gundogan|de|o
-Serge Gnabry|de|a
-Mario Gomez|de|f
-Bruno Fernandes|pt|y
-Bernardo Silva|pt|o
-Joao Felix|pt|f
-Ruben Dias|pt|s
-Diogo Jota|pt|f
-Rafael Leao|pt|a
-Vitinha|pt|o
-Joao Cancelo|pt|b
-Pepe|pt|s
-Diogo Costa|pt|k
-Rafa Silva|pt|a
-Ricardo Quaresma|pt|a
-Nelson Semedo|pt|b
-Angel Di Maria|ar|a
-Paulo Dybala|ar|f
-Julian Alvarez|ar|f
-Enzo Fernandez|ar|o
-Alexis Mac Allister|ar|o
-Emiliano Martinez|ar|k
-Rodrigo De Paul|ar|o
-Cristian Romero|ar|s
-Sergio Aguero|ar|f
-Carlos Tevez|ar|f
-Gonzalo Higuain|ar|f
-Raphinha|br|a
-Rodrygo|br|a
-Casemiro|br|o
-Alisson|br|k
-Marquinhos|br|s
-Richarlison|br|f
-Gabriel Jesus|br|f
-Bruno Guimaraes|br|o
-Lucas Paqueta|br|o
-Endrick|br|f
-Thiago Silva|br|s
-Dani Alves|br|b
-Marcelo|br|b
-Ronaldinho|br|y
-Kaka|br|y
-Roberto Carlos|br|b
-Roberto Firmino|br|f
-Eder Militao|br|s
-Gabriel Martinelli|br|a
-Alex de Souza|br|y
-Frenkie de Jong|nl|o
-Cody Gakpo|nl|a
-Memphis Depay|nl|f
-Xavi Simons|nl|y
-Denzel Dumfries|nl|b
-Matthijs de Ligt|nl|s
-Wesley Sneijder|nl|y
-Robin van Persie|nl|f
-Arjen Robben|nl|a
-Dries Mertens|be|a
-Romelu Lukaku|be|f
-Thibaut Courtois|be|k
-Eden Hazard|be|a
-Jeremy Doku|be|a
-Michy Batshuayi|be|f
-Gianluigi Donnarumma|it|k
-Federico Chiesa|it|a
-Nicolo Barella|it|o
-Jorginho|it|o
-Marco Verratti|it|o
-Gianluigi Buffon|it|k
-Andrea Pirlo|it|o
-Francesco Totti|it|y
-Alessandro Del Piero|it|f
-Ciro Immobile|it|f
-Giorgio Chiellini|it|s
-Luka Modric|hr|o
-Ivan Rakitic|hr|o
-Mateo Kovacic|hr|o
-Josko Gvardiol|hr|s
-Dominik Livakovic|hr|k
-Luis Suarez|uy|f
-Edinson Cavani|uy|f
-Federico Valverde|uy|o
-Darwin Nunez|uy|f
-Diego Godin|uy|s
-Hakan Çalhanoğlu|tr|o
-Kenan Yıldız|tr|f
-Merih Demiral|tr|s
-Uğurcan Çakır|tr|k
-Mert Günok|tr|k
-Çağlar Söyüncü|tr|s
-Ferdi Kadıoğlu|tr|b
-Kerem Aktürkoğlu|tr|a
-Barış Alper Yılmaz|tr|f
-Cenk Tosun|tr|f
-Burak Yılmaz|tr|f
-Arda Turan|tr|o
-Hamit Altıntop|tr|o
-Emre Belözoğlu|tr|o
-Hakan Şükür|tr|f
-Rüştü Reçber|tr|k
-Semih Kılıçsoy|tr|f
-Abdülkerim Bardakcı|tr|s
-Zeki Çelik|tr|b
-Yusuf Yazıcı|tr|y
-Cengiz Ünder|tr|a
-Altay Bayındır|tr|k
-Can Uzun|tr|y
-Salih Özcan|tr|o
-Okay Yokuşlu|tr|o
-Tugay Kerimoğlu|tr|o
-Yunus Akgün|tr|a
-Eren Elmalı|tr|b
-Edin Dzeko|ba|f
-Dusan Tadic|rs|y
-Sebastian Szymanski|pl|y
-Youssef En-Nesyri|ma|f
-Didier Drogba|ci|f
-Jay-Jay Okocha|ng|y
-Gheorghe Hagi|ro|y
-Vincent Aboubakar|cm|f
-Jhon Duran|co|f
-Sofyan Amrabat|ma|o
-Marko Arnautovic|at|f
-Sadio Mane|sn|a
-Riyad Mahrez|dz|a
-Son Heung-min|kr|a
-Kaoru Mitoma|jp|a
-Takefusa Kubo|jp|a
-Kim Min-jae|kr|s
-Samuel Eto'o|cm|f
-Yaya Toure|ci|o
-Kalidou Koulibaly|sn|s
-Edouard Mendy|sn|k
-Yassine Bounou|ma|k
-Ademola Lookman|ng|a
-Thomas Partey|gh|o
-Mohammed Kudus|gh|a
-Pierre-Emerick Aubameyang|ga|f
-Wilfried Zaha|ci|a
-Ismaila Sarr|sn|a
-Nicolas Jackson|sn|f
-Wojciech Szczesny|pl|k
-Zlatan Ibrahimovic|se|f
-Alexander Isak|se|f
-Viktor Gyokeres|se|f
-Christian Eriksen|dk|y
-Rasmus Hojlund|dk|f
-Martin Odegaard|no|y
-Granit Xhaka|ch|o
-Manuel Akanji|ch|s
-Dusan Vlahovic|rs|f
-Aleksandar Mitrovic|rs|f
-Sergej Milinkovic-Savic|rs|o
-Luka Jovic|rs|f
-Khvicha Kvaratskhelia|ge|a
-Radamel Falcao|co|f
-James Rodriguez|co|y
-Luis Diaz|co|a
-Hirving Lozano|mx|a
-Guillermo Ochoa|mx|k
-Alexis Sanchez|cl|f
-Arturo Vidal|cl|o
-Christian Pulisic|us|a
-Gareth Bale|wl|a
-Scott McTominay|sc|o
-Andrew Robertson|sc|b
-Pavel Nedved|cz|o
-Andriy Shevchenko|ua|f
-Oleksandr Zinchenko|ua|b
-Mykhailo Mudryk|ua|a
-Patrick Vieira|fr|o
-Rayan Cherki|fr|y
-Marco Asensio|es|h
-Aleksey Batrakov|ru|o`.split('\n').map(l=>{const[a,u,p]=l.split('|');return{ad:a,ip:`${ULKE[u]} ${POZ[p]}`}});
-const bul=v=>{const t=tr(v);return LISTE.find(o=>tr(o.ad)===t)};
-$('oyuncular').replaceChildren(...LISTE.map(o=>{const e=document.createElement('option');e.value=o.ad;return e}));
-// Albüm: fotoğraflar bu tarayıcıda saklanır
-const db=new Promise((ok,hata)=>{try{const q=indexedDB.open('futbolcubil',1);q.onupgradeneeded=()=>q.result.createObjectStore('album');q.onsuccess=()=>ok(q.result);q.onerror=()=>hata(q.error)}catch(e){hata(e)}});
-db.catch(()=>{});
-async function kaydet(){const v=[...$('liste').children].map(d=>({foto:d.querySelector('img').src,ad:d.querySelector('.ad').value,ip:d.querySelector('.ip').value}));
- try{const t=(await db).transaction('album','readwrite');t.objectStore('album').put(v,'liste');await new Promise((ok,h)=>{t.oncomplete=ok;t.onabort=t.onerror=h});$('uyari').textContent=`✅ ${v.length} fotoğraf kayıtlı`}
- catch{$('uyari').textContent='⚠️ Bu tarayıcı fotoğrafları kaydedemedi.'}}
-function satir(foto,adi='',ipucu=''){const d=document.createElement('div'),im=new Image(),k=document.createElement('span'),ad=document.createElement('input'),ip=document.createElement('input'),sil=document.createElement('button');
- im.src=foto;ad.className='ad';ad.setAttribute('list','oyuncular');ad.placeholder='Adı yazmaya başla, öneri çıkar';ad.value=adi;ip.className='ip';ip.placeholder='İpucu (isteğe bağlı)';ip.value=ipucu;const h=bul(adi);if(h){ad.value=h.ad;if(!ipucu)ip.value=h.ip}
- k.style.cssText='display:flex;flex-direction:column;gap:4px;flex:1;min-width:0';sil.type='button';sil.textContent='✕';
- ad.onchange=()=>{const h=bul(ad.value);if(h){ad.value=h.ad;if(!ip.value)ip.value=h.ip}kaydet()};ip.onchange=kaydet;sil.onclick=()=>{d.remove();kaydet()};k.append(ad,ip);d.append(im,k,sil);$('liste').append(d)}
-const kucult=f=>new Promise((ok,h)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const o=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*o;c.height=im.height*o;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.onerror=h;im.src=u});
-$('dosyalar').onchange=async e=>{for(const f of [...e.target.files]){try{const n=f.name.replace(/\.\w+$/,'').replace(/[_-]+/g,' ');satir(await kucult(f),/\d/.test(n)?'':n)}catch{}}e.target.value='';kaydet()};
-// Aynı fotoğraf farklı boyutta eklenmiş olsa da yakalar
-const iz=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;ok({oran:im.width/im.height,p:d})};im.onerror=()=>ok(null);im.src=src});
-const ayni=(a,b)=>a&&b&&Math.abs(a.oran-b.oran)<.03&&a.p.reduce((t,v,i)=>t+Math.abs(v-b.p[i]),0)/a.p.length<7;
-async function ayikla(v){const s=[];for(const o of v){const h=await iz(o.foto),e=s.find(x=>x.o.foto===o.foto||ayni(x.h,h));
- if(!e){s.push({o:{...o},h});continue}e.o.ad=e.o.ad||o.ad;e.o.ip=e.o.ip||o.ip;if(HAZIR.some(x=>x.foto===o.foto))e.o.foto=o.foto}return s.map(x=>x.o)}
+    .topbar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #04101f;
+      border: none;
+    }
+
+    body.retro button.primary {
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #1c1102;
+    }
+
+    button.success {
+      background: linear-gradient(135deg, var(--accent2), #15803d);
+      color: #05160b;
+      border: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--glow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Kurulum */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field input {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .album-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .thumb {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: rgba(2, 6, 23, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+
+    .thumb img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #091326;
+    }
+
+    .thumb-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thumb-meta {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    /* Oyun Alanı */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat .k {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stat .v {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(2, 6, 23, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .timer-fill.warn {
+      background: var(--warn);
+    }
+
+    .timer-fill.danger {
+      background: var(--danger);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage.shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #040a17;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hint-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px dashed var(--border);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .letters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .letter-tile {
+      min-width: 32px;
+      height: 38px;
+      padding: 0 7px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--border);
+    }
+
+    .letter-tile.revealed {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    .letter-tile.space {
+      width: 14px;
+      min-width: 14px;
+      border: none;
+      background: transparent;
+    }
+
+    .status-msg {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 22px;
+    }
+
+    .guess-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .guess-form input {
+      flex: 1;
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .guess-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feed, .scores {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .feed li, .scores li {
+      font-size: 0.86rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feed li.hit {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .feed li.gift {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 99;
+    }
+
+    .confetti-layer i {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      animation: fall 1.8s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti-layer" id="konfetiKatman"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>⚽ Bil Bakalım</h1>
+      <span class="badge" id="canliDurum">Canlı: Bekleniyor</span>
+    </div>
+    <div class="actions">
+      <button type="button" id="temadugme" title="Kısayol: T">🎨 Tema: Stadyum</button>
+      <button type="button" id="kurulumDon" class="hidden">📁 Albüm / Kurulum</button>
+      <button type="button" id="sifirla">🔄 Sıfırla</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- KURULUM EKRANI -->
+    <section class="card" id="kurulum">
+      <h2>Futbolcu Albümü &amp; Kurulum</h2>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;">
+        Fotoğraf yükleyin, futbolcu adını seçin veya yazın; albümü tarayıcıda (IndexedDB) saklayıp yarışı başlatın.
+      </p>
+
+      <div class="setup-grid">
+        <div>
+          <div class="field">
+            <label for="dosyaSec">Futbolcu Fotoğrafları (Birden fazla seçebilirsiniz)</label>
+            <input type="file" id="dosyaSec" accept="image/*" multiple />
+          </div>
+
+          <div class="field">
+            <label for="oyuncuAdi">Futbolcu Adı</label>
+            <input type="text" id="oyuncuAdi" list="futbolcuListesi" placeholder="Örn: Arda Güler" autocomplete="off" />
+            <datalist id="futbolcuListesi"></datalist>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="ulkeGir">Ülke</label>
+              <input type="text" id="ulkeGir" placeholder="Örn: Türkiye" />
+            </div>
+            <div class="field">
+              <label for="mevkiGir">Mevki</label>
+              <input type="text" id="mevkiGir" placeholder="Örn: Orta Saha" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ipucuGir">Ek İpucu (İsteğe bağlı)</label>
+            <input type="text" id="ipucuGir" placeholder="Örn: Sol ayağını etkili kullanır" />
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+            <button type="button" id="kaydetEkle" class="primary">💾 Albüme Ekle</button>
+            <button type="button" id="ornekYukle">⚡ Örnek Kadro Ekle</button>
+            <button type="button" id="basla" class="success">▶ Yarışı Başlat</button>
+          </div>
+          <div class="status-msg" id="kurulumMesaj" style="margin-top: 10px;"></div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <strong>Kayıtlı Futbolcular (<span id="albumSayisi">0</span>)</strong>
+            <button type="button" id="albumTemizle" style="padding: 5px 10px; font-size: 0.78rem;">🗑️ Tümünü Sil</button>
+          </div>
+          <div class="album-list" id="albumListe"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OYUN EKRANI -->
+    <section class="card hidden" id="oyun">
+      <div class="hud">
+        <div class="stat">
+          <div class="k">Tur / Soru</div>
+          <div class="v" id="turBilgi">Tur 1 • 1/5</div>
+        </div>
+        <div class="stat">
+          <div class="k">Kalan Süre</div>
+          <div class="v" id="sureYazi">45s</div>
+        </div>
+        <div class="stat">
+          <div class="k">Soru Ödülü</div>
+          <div class="v" id="odulYazi">12 puan</div>
+        </div>
+        <div class="stat">
+          <div class="k">Lider</div>
+          <div class="v" id="liderYazi">—</div>
+        </div>
+      </div>
+
+      <div class="timer-bar">
+        <div class="timer-fill" id="sureCubuk"></div>
+      </div>
+
+      <div class="stage" id="sahne">
+        <div class="canvas-box">
+          <canvas id="oyunKanvas" width="400" height="400"></canvas>
+        </div>
+
+        <div class="info-panel">
+          <div class="status-msg" id="durumYazi">Soru başlıyor...</div>
+          <div class="hint-box" id="metin">İpucu: Sürenin yarısında (22. saniyede) açılacaktır.</div>
+          <div class="letters" id="harfKutulari"></div>
+
+          <form class="guess-form" id="tahminForm">
+            <input type="text" id="izleyiciAdi" placeholder="İzleyici adı" value="Testİzleyici" style="max-width: 140px;" />
+            <input type="text" id="tahmin" placeholder="Futbolcu adını yazıp tahmin et..." autocomplete="off" />
+            <button type="submit" class="primary">Gönder</button>
+          </form>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="harfAcBtn">💡 Harf Aç</button>
+            <button type="button" id="sonrakiBtn">⏭ Sonraki Soru</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div>
+          <strong>💬 Yorum &amp; Destek Akışı</strong>
+          <ul class="feed" id="akisListe"></ul>
+        </div>
+        <div>
+          <strong>🏆 Skor Tablosu</strong>
+          <ul class="scores" id="skorListe"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SURE = 45;
+    const TUR_BOYUTU = 5;
+    const ADIM = 10;
+
+    const LISTE = [
+      { ad: "Arda Güler", ulke: "Türkiye", mevki: "Orta Saha", ipucu: "Real Madrid forması giyen genç yetenek" },
+      { ad: "Kenan Yıldız", ulke: "Türkiye", mevki: "Forvet / Kanat", ipucu: "Juventus'ta 10 numaralı formayla öne çıktı" },
+      { ad: "Hakan Çalhanoğlu", ulke: "Türkiye", mevki: "Orta Saha", ipucu: "Duran topları ve pas oyunlarıyla tanınır" },
+      { ad: "Kylian Mbappé", ulke: "Fransa", mevki: "Forvet", ipucu: "Patlayıcı hızı ve bitiriciliğiyle bilinir" },
+      { ad: "Erling Haaland", ulke: "Norveç", mevki: "Santrfor", ipucu: "Fizik gücü ve ceza sahası golleriyle öne çıkar" },
+      { ad: "Jude Bellingham", ulke: "İngiltere", mevki: "Orta Saha", ipucu: "Ceza sahasına koşuları ve liderliğiyle dikkat çeker" },
+      { ad: "Vinícius Júnior", ulke: "Brezilya", mevki: "Sol Kanat", ipucu: "Bire bir çalımları ve hızıyla tanınır" },
+      { ad: "Lamine Yamal", ulke: "İspanya", mevki: "Sağ Kanat", ipucu: "Genç yaşta Avrupa ve milli takımda rekorlar kırdı" },
+      { ad: "Mohamed Salah", ulke: "Mısır", mevki: "Sağ Kanat", ipucu: "Sol ayağıyla içe katedip uzak köşeye vuruşlarıyla ünlü" },
+      { ad: "Kevin De Bruyne", ulke: "Belçika", mevki: "Orta Saha", ipucu: "Ortaları ve savunma arkası paslarıyla bilinir" }
+    ];
+
+    const DIGER = {
+      "arda guler": "Arda Güler",
+      "kenan yildiz": "Kenan Yıldız",
+      "hakan calhanoglu": "Hakan Çalhanoğlu",
+      "kylian mbappe": "Kylian Mbappé",
+      "mbappe": "Kylian Mbappé",
+      "erling haaland": "Erling Haaland",
+      "haaland": "Erling Haaland",
+      "jude bellingham": "Jude Bellingham",
+      "bellingham": "Jude Bellingham",
+      "vinicius junior": "Vinícius Júnior",
+      "vinicius": "Vinícius Júnior",
+      "lamine yamal": "Lamine Yamal",
+      "yamal": "Lamine Yamal",
+      "mohamed salah": "Mohamed Salah",
+      "salah": "Mohamed Salah",
+      "kevin de bruyne": "Kevin De Bruyne",
+      "de bruyne": "Kevin De Bruyne"
+    };
+
+    const KUFUR_KELIMELER = ["aptal", "salak", "gerizekali", "mal", "odun", "kufur", "argo"];
+
+    // Hazır albüm başlangıçta boş; kurulumdan veya IndexedDB'den doldurulur
+    const HAZIR = [];
+    let ALBUM = [];
+    let OYUNCULAR = [];
+
+    let tur = 1;
+    let no = 0;
+    let kalan = SURE;
+    let odul = 12;
+    let aktifSoru = null;
+    let acikHarfler = new Set();
+    let bilindi = false;
+    let ipucuAcildi = false;
+    let asama = 0;
+    let aktifImg = null;
+    let donguId = null;
+    let sonHarfSaniye = SURE;
+    let sesCtx = null;
+
+    const SKORLAR = new Map();
+    const SERILER = new Map();
+
+    // DOM Referansları
+    const kurulumEl = document.getElementById("kurulum");
+    const oyunEl = document.getElementById("oyun");
+    const dosyaSecEl = document.getElementById("dosyaSec");
+    const oyuncuAdiEl = document.getElementById("oyuncuAdi");
+    const ulkeGirEl = document.getElementById("ulkeGir");
+    const mevkiGirEl = document.getElementById("mevkiGir");
+    const ipucuGirEl = document.getElementById("ipucuGir");
+    const futbolcuListesiEl = document.getElementById("futbolcuListesi");
+    const kaydetEkleBtn = document.getElementById("kaydetEkle");
+    const ornekYukleBtn = document.getElementById("ornekYukle");
+    const baslaBtn = document.getElementById("basla");
+    const albumTemizleBtn = document.getElementById("albumTemizle");
+    const albumListeEl = document.getElementById("albumListe");
+    const albumSayisiEl = document.getElementById("albumSayisi");
+    const kurulumMesajEl = document.getElementById("kurulumMesaj");
+    const kurulumDonBtn = document.getElementById("kurulumDon");
+    const sifirlaBtn = document.getElementById("sifirla");
+    const temaDugmeBtn = document.getElementById("temadugme");
+    const canliDurumEl = document.getElementById("canliDurum");
+
+    const turBilgiEl = document.getElementById("turBilgi");
+    const sureYaziEl = document.getElementById("sureYazi");
+    const odulYaziEl = document.getElementById("odulYazi");
+    const liderYaziEl = document.getElementById("liderYazi");
+    const sureCubukEl = document.getElementById("sureCubuk");
+    const sahneEl = document.getElementById("sahne");
+    const kanvas = document.getElementById("oyunKanvas");
+    const ctx = kanvas.getContext("2d");
+    const durumYaziEl = document.getElementById("durumYazi");
+    const metinEl = document.getElementById("metin");
+    const harfKutulariEl = document.getElementById("harfKutulari");
+    const tahminFormEl = document.getElementById("tahminForm");
+    const izleyiciAdiEl = document.getElementById("izleyiciAdi");
+    const tahminEl = document.getElementById("tahmin");
+    const harfAcBtn = document.getElementById("harfAcBtn");
+    const sonrakiBtn = document.getElementById("sonrakiBtn");
+    const akisListeEl = document.getElementById("akisListe");
+    const skorListeEl = document.getElementById("skorListe");
+    const konfetiKatmanEl = document.getElementById("konfetiKatman");
+
+    // Datalist doldurma
+    LISTE.forEach((item) => {
+      const opt = document.createElement("option");
+      opt.value = item.ad;
+      futbolcuListesiEl.appendChild(opt);
+    });
+
+    function oyuncuAdiDegisti() {
+      const bulunan = LISTE.find(
+        (x) => tr(x.ad) === tr(oyuncuAdiEl.value)
+      );
+      if (bulunan) {
+        if (!ulkeGirEl.value.trim()) ulkeGirEl.value = bulunan.ulke;
+        if (!mevkiGirEl.value.trim()) mevkiGirEl.value = bulunan.mevki;
+        if (!ipucuGirEl.value.trim()) ipucuGirEl.value = bulunan.ipucu;
+      }
+    }
+    oyuncuAdiEl.addEventListener("input", oyuncuAdiDegisti);
+    oyuncuAdiEl.addEventListener("change", oyuncuAdiDegisti);
+
+    // Türkçe karakter normalizasyonu
+    function tr(str = "") {
+      return str
+        .toString()
+        .toLowerCase()
+        .replace(/ı/g, "i")
+        .replace(/İ/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function kufur(str = "") {
+      const t = tr(str);
+      return KUFUR_KELIMELER.some((k) => t.split(" ").includes(k) || t.includes(k));
+    }
+
+    // Levenshtein mesafesi
+    function lev(a = "", b = "") {
+      const m = a.length;
+      const n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    // Görsel sıkıştırma ve 16x16 parmak izi
+    function gorselHazirla(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 640;
+            let w = img.width;
+            let h = img.height;
+            const oran = w / (h || 1);
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                w = maxDim;
+                h = Math.round(maxDim / oran);
+              } else {
+                h = maxDim;
+                w = Math.round(maxDim * oran);
+              }
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const g = c.getContext("2d");
+            g.drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL("image/jpeg", 0.82);
+
+            const ic = document.createElement("canvas");
+            ic.width = 16;
+            ic.height = 16;
+            const ig = ic.getContext("2d");
+            ig.drawImage(img, 0, 0, 16, 16);
+            const px = ig.getImageData(0, 0, 16, 16).data;
+            const piksel = [];
+            for (let i = 0; i < px.length; i += 4) {
+              piksel.push(
+                Math.round(px[i] / 32),
+                Math.round(px[i + 1] / 32),
+                Math.round(px[i + 2] / 32)
+              );
+            }
+            resolve({ dataUrl, oran, piksel });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function iz(a, b) {
+      if (!a || !b || !a.length || a.length !== b.length) return 999;
+      let fark = 0;
+      for (let i = 0; i < a.length; i++) {
+        fark += Math.abs(a[i] - b[i]);
+      }
+      return fark / a.length;
+    }
+
+    function ayni(kayit1, kayit2) {
+      if (!kayit1 || !kayit2) return false;
+      const oranFark = Math.abs((kayit1.oran || 1) - (kayit2.oran || 1));
+      if (oranFark > 0.25) return false;
+      return iz(kayit1.piksel, kayit2.piksel) < 0.85;
+    }
+
+    function ayikla(liste) {
+      const sonuc = [];
+      for (const item of liste) {
+        if (!sonuc.some(( mevcut ) => ayni(mevcut, item))) {
+          sonuc.push(item);
+        }
+      }
+      return sonuc;
+    }
+
+    // IndexedDB işlemleri
+    function dbAc() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("futbolcubil", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("futbolcular")) {
+            db.createObjectStore("futbolcular", { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbTumunuGetir() {
+      const db = await dbAc();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("futbolcular", "readonly");
+        const store = tx.objectStore("futbolcular");
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbKaydet(kayit) {
+      const db = await dbAc();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("futbolcular", "readwrite");
+        const store = tx.objectStore("futbolcular");
+        const req = store.add(kayit);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbTemizle() {
+      const db = await dbAc();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("futbolcular", "readwrite");
+        const store = tx.objectStore("futbolcular");
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function albumuCiz() {
+      albumSayisiEl.textContent = ALBUM.length;
+      albumListeEl.innerHTML = "";
+      if (!ALBUM.length) {
+        albumListeEl.innerHTML = `<div style="color: var(--muted); font-size: 0.85rem;">Henüz futbolcu eklenmedi.</div>`;
+        return;
+      }
+      ALBUM.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "thumb";
+        div.innerHTML = `
+          <img src="${item.dataUrl || ""}" alt="${item.ad}" />
+          <div class="thumb-name">${item.ad}</div>
+          <div class="thumb-meta">${item.ulke || "—"} • ${item.mevki || "—"}</div>
+        `;
+        albumListeEl.appendChild(div);
+      });
+    }
+
+    function ornekGorselUret(ad, renk1, renk2) {
+      const c = document.createElement("canvas");
+      c.width = 400;
+      c.height = 400;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 400, 400);
+      grad.addColorStop(0, renk1);
+      grad.addColorStop(1, renk2);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 400, 400);
+
+      g.fillStyle = "rgba(255,255,255,0.12)";
+      g.beginPath();
+      g.arc(200, 155, 72, 0, Math.PI * 2);
+      g.fill();
+
+      g.beginPath();
+      g.ellipse(200, 315, 110, 75, 0, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = "#ffffff";
+      g.font = "bold 28px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.fillText(ad, 200, 382);
+
+      const dataUrl = c.toDataURL("image/jpeg", 0.85);
+      const ic = document.createElement("canvas");
+      ic.width = 16;
+      ic.height = 16;
+      const ig = ic.getContext("2d");
+      ig.drawImage(c, 0, 0, 16, 16);
+      const px = ig.getImageData(0, 0, 16, 16).data;
+      const piksel = [];
+      for (let i = 0; i < px.length; i += 4) {
+        piksel.push(Math.round(px[i] / 32), Math.round(px[i + 1] / 32), Math.round(px[i + 2] / 32));
+      }
+      return { dataUrl, oran: 1, piksel };
+    }
+
+    kaydetEkleBtn.addEventListener("click", async () => {
+      const ad = oyuncuAdiEl.value.trim();
+      if (!ad) {
+        kurulumMesajEl.textContent = "Lütfen önce bir futbolcu adı girin.";
+        return;
+      }
+      const files = Array.from(dosyaSecEl.files || []);
+      const ulke = ulkeGirEl.value.trim() || "Bilinmiyor";
+      const mevki = mevkiGirEl.value.trim() || "Futbolcu";
+      const ipucu = ipucuGirEl.value.trim() || `${ulke} • ${mevki}`;
+
+      const yeniKayitlar = [];
+      if (files.length > 0) {
+        for (const f of files) {
+          const hazir = await gorselHazirla(f);
+          yeniKayitlar.push({
+            ad,
+            ulke,
+            mevki,
+            ipucu,
+            dataUrl: hazir.dataUrl,
+            oran: hazir.oran,
+            piksel: hazir.piksel
+          });
+        }
+      } else {
+        const gorsel = ornekGorselUret(ad, "#0f172a", "#0284c7");
+        yeniKayitlar.push({ ad, ulke, mevki, ipucu, ...gorsel });
+      }
+
+      const filtrelenmis = ayikla([...ALBUM, ...yeniKayitlar]).slice(ALBUM.length);
+      for (const k of filtrelenmis) {
+        await dbKaydet(k);
+        ALBUM.push(k);
+      }
+
+      albumuCiz();
+      dosyaSecEl.value = "";
+      oyuncuAdiEl.value = "";
+      ulkeGirEl.value = "";
+      mevkiGirEl.value = "";
+      ipucuGirEl.value = "";
+      kurulumMesajEl.textContent = `${filtrelenmis.length || 1} kayıt albüme eklendi.`;
+    });
+
+    ornekYukleBtn.addEventListener("click", async () => {
+      const ornekler = [
+        { ...LISTE[0], ...ornekGorselUret("Arda Güler", "#1e1b4b", "#4f46e5") },
+        { ...LISTE[1], ...ornekGorselUret("Kenan Yıldız", "#111827", "#374151") },
+        { ...LISTE[3], ...ornekGorselUret("Kylian Mbappé", "#172554", "#2563eb") },
+        { ...LISTE[4], ...ornekGorselUret("Erling Haaland", "#083344", "#0891b2") },
+        { ...LISTE[5], ...ornekGorselUret("Jude Bellingham", "#2e1065", "#7c3aed") }
+      ];
+      const eklenecek = ayikla([...ALBUM, ...ornekler]).slice(ALBUM.length);
+      for (const k of eklenecek) {
+        await dbKaydet(k);
+        ALBUM.push(k);
+      }
+      albumuCiz();
+      kurulumMesajEl.textContent = `Örnek kadro hazır (${eklenecek.length} yeni eklendi).`;
+    });
+
+    albumTemizleBtn.addEventListener("click", async () => {
+      await dbTemizle();
+      ALBUM = [...HAZIR];
+      albumuCiz();
+      kurulumMesajEl.textContent = "Albüm temizlendi.";
+    });
+
+    // Yarışı başlatma (#basla -> OYUNCULAR)
+    baslaBtn.addEventListener("click", () => {
+      const kaynak = ALBUM.length > 0 ? ALBUM : HAZIR;
+      if (!kaynak.length) {
+        kurulumMesajEl.textContent = "Önce albüme futbolcu ekleyin veya 'Örnek Kadro Ekle' butonuna basın.";
+        return;
+      }
+      OYUNCULAR = [...kaynak];
+      tur = 1;
+      no = 0;
+      kurulumEl.classList.add("hidden");
+      oyunEl.classList.remove("hidden");
+      kurulumDonBtn.classList.remove("hidden");
+      soruBaslat();
+    });
+
+    kurulumDonBtn.addEventListener("click", () => {
+      clearInterval(donguId);
+      oyunEl.classList.add("hidden");
+      kurulumEl.classList.remove("hidden");
+      kurulumDonBtn.classList.add("hidden");
+    });
+
+    sifirlaBtn.addEventListener("click", () => {
+      clearInterval(donguId);
+      SKORLAR.clear();
+      SERILER.clear();
+      akisListeEl.innerHTML = "";
+      skorGuncelle();
+      if (!oyunEl.classList.contains("hidden") && OYUNCULAR.length) {
+        tur = 1;
+        no = 0;
+        soruBaslat();
+      }
+    });
+
+    // Tema değişimi
+    function temaAyarla(retroMu) {
+      document.body.classList.toggle("retro", retroMu);
+      temaDugmeBtn.textContent = retroMu ? "🎨 Tema: Retro Skorbord" : "🎨 Tema: Stadyum";
+      localStorage.setItem("bilbakalim_tema", retroMu ? "retro" : "stadyum");
+    }
+
+    temaDugmeBtn.addEventListener("click", () => {
+      temaAyarla(!document.body.classList.contains("retro"));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key && e.key.toLowerCase() === "t") {
+        temaAyarla(!document.body.classList.contains("retro"));
+      }
+    });
+
+    // Web Audio API sesleri
+    function sesCal(tip) {
+      try {
+        if (!sesCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          sesCtx = new AudioContext();
+        }
+        if (sesCtx.state === "suspended") sesCtx.resume();
+        const osc = sesCtx.createOscillator();
+        const gain = sesCtx.createGain();
+        osc.connect(gain);
+        gain.connect(sesCtx.destination);
+
+        const now = sesCtx.currentTime;
+        if (tip === "tik") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(760, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } else if (tip === "zafer") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.37);
+        } else if (tip === "destek") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (_) {}
+    }
+
+    function konfeti() {
+      const renkler = ["#38bdf8", "#22c55e", "#f59e0b", "#f43f5e", "#a855f7"];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement("i");
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = renkler[i % renkler.length];
+        piece.style.animationDuration = 1.2 + Math.random() * 1.1 + "s";
+        piece.style.animationDelay = Math.random() * 0.2 + "s";
+        konfetiKatmanEl.appendChild(piece);
+        setTimeout(() => piece.remove(), 2500);
+      }
+    }
+
+    // Harf kutuları
+    function harfKutulariniCiz() {
+      harfKutulariEl.innerHTML = "";
+      const ad = aktifSoru ? aktifSoru.ad : "";
+      for (let i = 0; i < ad.length; i++) {
+        const ch = ad[i];
+        const span = document.createElement("span");
+        if (ch === " ") {
+          span.className = "letter-tile space";
+          span.textContent = " ";
+        } else {
+          const acik = bilindi || acikHarfler.has(i);
+          span.className = "letter-tile" + (acik ? " revealed" : "");
+          span.textContent = acik ? ch.toUpperCase() : "•";
+        }
+        harfKutulariEl.appendChild(span);
+      }
+    }
+
+    function rastgeleHarfAc() {
+      if (!aktifSoru || bilindi) return;
+      const kapaliIndeksler = [];
+      for (let i = 0; i < aktifSoru.ad.length; i++) {
+        if (aktifSoru.ad[i] !== " " && !acikHarfler.has(i)) {
+          kapaliIndeksler.push(i);
+        }
+      }
+      if (!kapaliIndeksler.length) return;
+      const secilen = kapaliIndeksler[Math.floor(Math.random() * kapaliIndeksler.length)];
+      acikHarfler.add(secilen);
+      odul = Math.max(4, odul - 1);
+      odulYaziEl.textContent = `${odul} puan`;
+      harfKutulariniCiz();
+    }
+
+    harfAcBtn.addEventListener("click", rastgeleHarfAc);
+
+    // Piksel piksel netleşme çizimi
+    function ciz() {
+      if (!aktifImg) return;
+      const w = kanvas.width;
+      const h = kanvas.height;
+      const oran = 1 - kalan / SURE;
+      const hedefAsama = Math.min(ADIM, Math.max(1, Math.floor(oran * ADIM) + 1));
+      if (hedefAsama > asama) asama = hedefAsama;
+
+      const pikselBoyutu = Math.max(2, Math.round(48 / asama));
+      const pw = Math.max(4, Math.floor(w / pikselBoyutu));
+      const ph = Math.max(4, Math.floor(h / pikselBoyutu));
+
+      const temp = document.createElement("canvas");
+      temp.width = pw;
+      temp.height = ph;
+      const tctx = temp.getContext("2d");
+      tctx.drawImage(aktifImg, 0, 0, pw, ph);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(temp, 0, 0, pw, ph, 0, 0, w, h);
+    }
+
+    function soruBaslat() {
+      clearInterval(donguId);
+      if (!OYUNCULAR.length) return;
+
+      const idx = no % OYUNCULAR.length;
+      aktifSoru = OYUNCULAR[idx];
+      kalan = SURE;
+      odul = 12;
+      acikHarfler = new Set();
+      bilindi = false;
+      ipucuAcildi = false;
+      asama = 1;
+      sonHarfSaniye = SURE;
+
+      const soruNoInTur = (no % TUR_BOYUTU) + 1;
+      turBilgiEl.textContent = `Tur ${tur} • ${soruNoInTur}/${TUR_BOYUTU}`;
+      sureYaziEl.textContent = `${kalan}s`;
+      odulYaziEl.textContent = `${odul} puan`;
+      sureCubukEl.style.width = "100%";
+      sureCubukEl.classList.remove("warn", "danger");
+      durumYaziEl.textContent = "Görüntü netleşiyor — kim bu futbolcu?";
+      metinEl.textContent = "İpucu: Sürenin yarısında (22. saniyede) açılacaktır.";
+      tahminEl.disabled = false;
+      tahminEl.value = "";
+      harfKutulariniCiz();
+
+      const img = new Image();
+      img.onload = () => {
+        aktifImg = img;
+        ciz();
+      };
+      img.src = aktifSoru.dataUrl || "";
+
+      donguId = setInterval(dongu, 1000);
+    }
+
+    function dongu() {
+      if (bilindi) return;
+      kalan -= 1;
+
+      if (kalan <= 0) {
+        kalan = 0;
+        sureYaziEl.textContent = "0s";
+        sureCubukEl.style.width = "0%";
+        clearInterval(donguId);
+        durumYaziEl.textContent = `Süre doldu! Doğru cevap: ${aktifSoru.ad}`;
+        asama = ADIM;
+        ciz();
+        bilindi = true;
+        harfKutulariniCiz();
+        return;
+      }
+
+      sureYaziEl.textContent = `${kalan}s`;
+      sureCubukEl.style.width = `${(kalan / SURE) * 100}%`;
+
+      if (kalan <= 3) {
+        sureCubukEl.classList.remove("warn");
+        sureCubukEl.classList.add("danger");
+        sahneEl.classList.remove("shake");
+        void sahneEl.offsetWidth;
+        sahneEl.classList.add("shake");
+        sesCal("tik");
+      } else if (kalan <= 10) {
+        sureCubukEl.classList.add("warn");
+        sesCal("tik");
+      }
+
+      // Sürenin yarısında ipucu
+      if (!ipucuAcildi && kalan <= Math.floor(SURE / 2)) {
+        ipucuAcildi = true;
+        const ek = aktifSoru.ipucu ? ` — ${aktifSoru.ipucu}` : "";
+        metinEl.textContent = `İpucu: ${aktifSoru.ulke || "?"} • ${aktifSoru.mevki || "?"}${ek}`;
+      }
+
+      // Zamanla ödül düşüşü ve otomatik harf açma
+      if (kalan % 6 === 0 && odul > 5) {
+        odul -= 1;
+        odulYaziEl.textContent = `${odul} puan`;
+      }
+      if (sonHarfSaniye - kalan >= 7) {
+        sonHarfSaniye = kalan;
+        rastgeleHarfAc();
+      }
+
+      ciz();
+    }
+
+    function sonrakiSoruyaGec() {
+      no += 1;
+      if (no % TUR_BOYUTU === 0) {
+        tur += 1;
+      }
+      soruBaslat();
+    }
+
+    sonrakiBtn.addEventListener("click", sonrakiSoruyaGec);
+
+    function eslesiyorMu(tahminMetni, hedefAd) {
+      const nt = tr(tahminMetni);
+      if (!nt) return false;
+      const kanonikHedef = tr(DIGER[nt] || hedefAd);
+      const ntDuzeltilmis = tr(DIGER[nt] || nt);
+      if (ntDuzeltilmis === kanonikHedef) return true;
+      if (kanonikHedef.length >= 5 && lev(ntDuzeltilmis, kanonikHedef) <= 2) return true;
+      const parcalar = kanonikHedef.split(" ");
+      const soyad = parcalar[parcalar.length - 1];
+      if (soyad && soyad.length >= 4 && ntDuzeltilmis === soyad) return true;
+      return false;
+    }
+
+    function akisEkle(metin, sinif = "") {
+      const li = document.createElement("li");
+      if (sinif) li.className = sinif;
+      li.innerHTML = metin;
+      akisListeEl.prepend(li);
+      while (akisListeEl.children.length > 40) {
+        akisListeEl.removeChild(akisListeEl.lastChild);
+      }
+    }
+
+    function skorGuncelle() {
+      const sirali = Array.from(SKORLAR.entries()).sort((a, b) => b[1] - a[1]);
+      skorListeEl.innerHTML = "";
+      if (!sirali.length) {
+        liderYaziEl.textContent = "—";
+        skorListeEl.innerHTML = `<li style="color: var(--muted);">Henüz puan yok.</li>`;
+        return;
+      }
+      liderYaziEl.textContent = `${sirali[0][0]} (${sirali[0][1]})`;
+      sirali.forEach(([isim, puan], i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>#${i + 1} ${isim}</span><strong>${puan} puan</strong>`;
+        skorListeEl.appendChild(li);
+      });
+    }
+
+    // Yorum ve hediye olayı işleyicisi
+    function yorum({ kullanici = "İzleyici", mesaj = "", tur: olayTur = "yorum", elmas = 0 }) {
+      const temizAd = kufur(kullanici) ? "İzleyici" : (kullanici.trim() || "İzleyici");
+      if (kufur(mesaj)) return;
+
+      if (olayTur === "hediye" || Number(elmas) > 0) {
+        const bonus = Math.max(1, Math.min(10, Math.round(Number(elmas) / 10) || 2));
+        SKORLAR.set(temizAd, (SKORLAR.get(temizAd) || 0) + bonus);
+        skorGuncelle();
+        sesCal("destek");
+        akisEkle(`<span>💎 <strong>${temizAd}</strong> destek gönderdi (+${bonus} puan)</span>`, "gift");
+        return;
+      }
+
+      if (!aktifSoru || bilindi) {
+        akisEkle(`<span><strong>${temizAd}:</strong> ${mesaj}</span>`);
+        return;
+      }
+
+      if (eslesiyorMu(mesaj, aktifSoru.ad)) {
+        bilindi = true;
+        clearInterval(donguId);
+        asama = ADIM;
+        ciz();
+        harfKutulariniCiz();
+
+        const oncekiSeri = SERILER.get(temizAd) || 0;
+        const yeniSeri = oncekiSeri + 1;
+        SERILER.set(temizAd, yeniSeri);
+        const seriBonus = yeniSeri > 1 ? Math.min(10, (yeniSeri - 1) * 2) : 0;
+        const toplamKazanilan = odul + seriBonus;
+
+        SKORLAR.set(temizAd, (SKORLAR.get(temizAd) || 0) + toplamKazanilan);
+        skorGuncelle();
+
+        durumYaziEl.textContent = `🎉 ${temizAd} bildi! (${aktifSoru.ad}) • +${toplamKazanilan} puan`;
+        akisEkle(
+          `<span>✅ <strong>${temizAd}</strong> bildi: <strong>${aktifSoru.ad}</strong> (+${toplamKazanilan}p${seriBonus ? `, seri +${seriBonus}` : ""})</span>`,
+          "hit"
+        );
+        sesCal("zafer");
+        konfeti();
+      } else {
+        akisEkle(`<span><strong>${temizAd}:</strong> ${mesaj}</span>`);
+      }
+    }
+
+    tahminFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = tahminEl.value.trim();
+      if (!val) return;
+      yorum({
+        kullanici: izleyiciAdiEl.value.trim() || "İzleyici",
+        mesaj: val,
+        tur: "yorum"
+      });
+      tahminEl.value = "";
+    });
+
+    // Canlı yayın SSE (/olaylar) bağlantısı
+    function canliBaglan() {
+      if (location.protocol !== "http:" && location.protocol !== "https:") {
+        canliDurumEl.textContent = "Canlı: Yerel Mod (Deneme Aktif)";
+        return;
+      }
+      try {
+        const es = new EventSource("/olaylar");
+        es.onopen = () => {
+          canliDurumEl.textContent = "Canlı: Bağlı (/olaylar)";
+        };
+        es.onmessage = (ev) => {
+          try {
+            const data = JSON.parse(ev.data);
+            yorum(data);
+          } catch (_) {}
+        };
+        es.onerror = () => {
+          canliDurumEl.textContent = "Canlı: Bağlantı Yok (Deneme Modu)";
+        };
+      } catch (_) {
+        canliDurumEl.textContent = "Canlı: Deneme Modu";
+      }
+    }
+
+    // Başlangıç yüklemesi
+    (async function baslat() {
+      const kayitliTema = localStorage.getItem("bilbakalim_tema");
+      temaAyarla(kayitliTema === "retro");
+
+      try {
+        const dbKayitlar = await dbTumunuGetir();
+        ALBUM = ayikla([...HAZIR, ...dbKayitlar]);
+      } catch (_) {
+        ALBUM = [...HAZIR];
+      }
+      albumuCiz();
+      skorGuncelle();
+      canliBaglan();
+    })();
+  </script>
+</body>
+</html>
