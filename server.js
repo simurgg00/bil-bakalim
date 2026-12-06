@@ -1,9 +1,15 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { WebcastPushConnection, SignConfig } = require('tiktok-live-connector');
+const { WebcastPushConnection, signatureProvider } = require('tiktok-live-connector');
 
-SignConfig.apiKey = process.env.SIGN_API_KEY; // Euler Stream imza anahtarı
+const SIGN_KEY = process.env.SIGN_API_KEY;
+// Euler Stream imza anahtarı (sürüme göre farklı yollarla verilir, çökmesin diye korumalı)
+try {
+  if (signatureProvider && signatureProvider.config) {
+    signatureProvider.config.extraParams = { ...(signatureProvider.config.extraParams || {}), apiKey: SIGN_KEY };
+  }
+} catch (e) { console.log('İmza ayarı atlandı:', e.message); }
 
 const KULLANICI = process.env.TIKTOK_USERNAME || 'ssimurgg'; // yayın açan TikTok hesabı
 const istemciler = new Set();
@@ -13,7 +19,7 @@ const gonder = (veri) => istemciler.forEach((r) => r.write(`data: ${JSON.stringi
 const durum = (d) => { bagli = d; gonder({ tip: 'durum', bagli }); };
 
 function baglan() {
-  const tiktok = new WebcastPushConnection(KULLANICI);
+  const tiktok = new WebcastPushConnection(KULLANICI, { signProviderOptions: { params: { apiKey: SIGN_KEY } } });
   let bitti = false;
   const tekrar = () => { if (bitti) return; bitti = true; durum(false); setTimeout(baglan, 15000); };
   tiktok.on('chat', (d) => gonder({ tip: 'yorum', id: d.uniqueId, ad: d.nickname || d.uniqueId, metin: d.comment }));
