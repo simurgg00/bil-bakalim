@@ -1,15 +1,6 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { WebcastPushConnection, signatureProvider } = require('tiktok-live-connector');
-
-const SIGN_KEY = process.env.SIGN_API_KEY;
-// Euler Stream imza anahtarı (sürüme göre farklı yollarla verilir, çökmesin diye korumalı)
-try {
-  if (signatureProvider && signatureProvider.config) {
-    signatureProvider.config.extraParams = { ...(signatureProvider.config.extraParams || {}), apiKey: SIGN_KEY };
-  }
-} catch (e) { console.log('İmza ayarı atlandı:', e.message); }
 
 const KULLANICI = process.env.TIKTOK_USERNAME || 'ssimurgg'; // yayın açan TikTok hesabı
 const istemciler = new Set();
@@ -18,13 +9,16 @@ let bagli = false;
 const gonder = (veri) => istemciler.forEach((r) => r.write(`data: ${JSON.stringify(veri)}\n\n`));
 const durum = (d) => { bagli = d; gonder({ tip: 'durum', bagli }); };
 
-function baglan() {
-  const tiktok = new WebcastPushConnection(KULLANICI, { signProviderOptions: { params: { apiKey: SIGN_KEY } } });
+async function baglan() {
+  const { TikTokLiveConnection } = await import('tiktok-live-connector');
+  const tiktok = new TikTokLiveConnection(KULLANICI, { signApiKey: process.env.SIGN_API_KEY });
   let bitti = false;
   const tekrar = () => { if (bitti) return; bitti = true; durum(false); setTimeout(baglan, 15000); };
-  tiktok.on('chat', (d) => gonder({ tip: 'yorum', id: d.uniqueId, ad: d.nickname || d.uniqueId, metin: d.comment }));
+  const kimlik = (d) => d.uniqueId || (d.user && d.user.uniqueId);
+  const isim = (d) => d.nickname || (d.user && d.user.nickname) || kimlik(d);
+  tiktok.on('chat', (d) => gonder({ tip: 'yorum', id: kimlik(d), ad: isim(d), metin: d.comment }));
   // Hediye = sadece destek tablosu; oyunu etkilemez. Seri hediyelerde yalnızca bitişi say.
-  tiktok.on('gift', (d) => { if (d.giftType === 1 && !d.repeatEnd) return; gonder({ tip: 'hediye', id: d.uniqueId, ad: d.nickname || d.uniqueId, elmas: (d.diamondCount || 0) * (d.repeatCount || 1) }); });
+  tiktok.on('gift', (d) => { if (d.giftType === 1 && !d.repeatEnd) return; gonder({ tip: 'hediye', id: kimlik(d), ad: isim(d), elmas: (d.diamondCount || 0) * (d.repeatCount || 1) }); });
   tiktok.on('disconnected', tekrar);
   tiktok.on('streamEnd', tekrar);
   tiktok.on('error', (e) => console.log('Hata:', e.message || e));
