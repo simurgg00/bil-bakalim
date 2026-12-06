@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Bil Bakalım</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d3b2a;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:560px;min-height:100dvh;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}
+#durum{font-size:12px;background:#0004;border-radius:20px;padding:4px 10px}
+.bar{height:10px;background:#fff2;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#7cf5c4}
+small{opacity:.8}
+#kagit{position:relative;background:#0004;border-radius:16px;aspect-ratio:1;max-height:52vh;overflow:hidden}
+#foto{width:100%;height:100%;object-fit:contain;display:block}#odul{z-index:1}
+#kazanan{display:none;position:absolute;inset:auto 10px 10px;z-index:2;flex-direction:column;align-items:center;gap:2px;background:#ffd84d;color:#0d3b2a;border-radius:16px;padding:14px;text-align:center;box-shadow:0 8px 30px #000a;animation:cik .4s ease-out}
+#kazanan b{font-size:34px;max-width:100%;overflow-wrap:anywhere;line-height:1.15}#kazanan span{font-weight:800}#kazanan em{font-style:normal;font-weight:700}
+@keyframes cik{from{transform:scale(.4);opacity:0}}
+#kurulum{display:flex;flex-direction:column;gap:10px;background:#0004;border-radius:14px;padding:14px}
+#liste{display:flex;flex-direction:column;gap:8px}#liste div{display:flex;gap:8px;align-items:center}#liste img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+#oyun{display:none;flex-direction:column;gap:10px}
+#odul{position:absolute;right:8px;top:8px;background:#ffd84d;color:#0d3b2a;font-weight:800;font-size:13px;padding:5px 9px;border-radius:8px}
+#yanlis{position:absolute;left:10px;bottom:8px;right:10px;color:#ff9b9b;font-weight:700;text-decoration:line-through;white-space:nowrap;overflow:hidden;word-spacing:8px}
+#kutular{display:flex;justify-content:center;gap:4px}
+#kutular b{flex:1;max-width:44px;height:48px;min-width:0;background:#fff;color:#0d3b2a;border-radius:10px;display:grid;place-items:center;font-size:22px}
+#mesaj{background:#ffd84d;color:#0d3b2a;border-radius:30px;padding:11px;text-align:center;font-weight:800}
+ol{list-style-position:inside;background:#0003;border-radius:14px;padding:10px 14px;line-height:1.7;min-height:60px}
+#form{display:flex;gap:8px}input{flex:1;min-width:0;border:0;border-radius:10px;padding:11px;font-size:16px}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;background:#7cf5c4;color:#0d3b2a}
+#sesdugme{align-self:center}
+#sifirla{background:#fff2;color:#fff;font-weight:400;font-size:12px;align-self:center}
+
+/* Bil Bakalım görünümü */
+body{background:radial-gradient(circle at 50% -10%,#1f8a54,#0a3122 55%,#041a12) fixed;min-height:100dvh}
+#oyun{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+#oyun section,#oyun aside{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+#orta{order:-1}
+h1{text-align:center;font-size:clamp(28px,5vw,48px);font-weight:900;font-style:italic;letter-spacing:1px;text-shadow:0 4px 0 #0007;line-height:1.05}h1 i{color:#ffd84d}
+h2{font-size:18px;text-align:center}
+#kagit{border:3px solid #ffd84d;box-shadow:0 0 28px #ffd84d55;background:#02140d;max-height:none}
+#odul{font-size:14px}
+#mesaj{background:linear-gradient(#ffe57a,#ffc22e);box-shadow:0 4px 0 #a97700}
+#sure{height:16px;border:2px solid #fff5}
+#metin{text-align:center;font-weight:700;min-height:22px}
+#kutular b{box-shadow:0 4px 0 #9bb5a8}
+#tablo{list-style:none;padding:0;background:none;display:flex;flex-direction:column;gap:6px;counter-reset:s;line-height:1.3}
+#tablo li{counter-increment:s;background:#ffffff1a;border-radius:10px;padding:8px 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#tablo li::before{content:counter(s) ". "}
+#tablo li:nth-child(-n+3){color:#0a3122;font-weight:900}
+#tablo li:nth-child(1){background:#ffd84d}#tablo li:nth-child(1)::before{content:"🥇 "}
+#tablo li:nth-child(2){background:#dfe6ee}#tablo li:nth-child(2)::before{content:"🥈 "}
+#tablo li:nth-child(3){background:#f0b27a}#tablo li:nth-child(3)::before{content:"🥉 "}
+#tablo:empty::after{content:"İlk puanı sen al!";text-align:center;opacity:.8}
+#destek{list-style:none;padding:0;background:none;display:flex;flex-direction:column;gap:5px;line-height:1.3}
+#destek li{background:#ff7ab833;border:1px solid #ff7ab866;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#destek:empty::after{content:"Destek verenler burada görünür";text-align:center;opacity:.6;font-size:12px}
+#destekmsg{display:none;position:absolute;left:8px;top:8px;max-width:62%;z-index:2;background:#ff7ab8;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;animation:cik .4s ease-out;overflow-wrap:anywhere}
+#ayar{display:flex;gap:6px;justify-content:center}#ayar button{font-size:11px;padding:7px 10px;background:#fff2;color:#fff}
+@media (orientation:landscape){
+ main{max-width:none;height:100dvh;min-height:0;padding:10px 14px;overflow:auto}
+ #oyun{flex:1;min-height:0;grid-template-columns:minmax(0,36fr) minmax(0,40fr) minmax(0,24fr);grid-template-rows:minmax(0,1fr);align-content:stretch;gap:14px}
+ #orta{order:0;justify-content:center;gap:2.2vh}
+ #kagit{aspect-ratio:auto;flex:1;min-height:0}#foto{position:absolute;inset:0}
+ h1{font-size:clamp(24px,min(4.6vw,10vh),64px)}
+ header{font-size:clamp(13px,1.8vw,20px)}
+ #mesaj{font-size:clamp(13px,1.6vw,20px);padding:1.6vh 10px}
+ #kutular b{height:clamp(30px,11vh,64px);font-size:clamp(15px,2.6vw,30px)}
+ #tablo{flex:1;min-height:0;overflow:hidden;gap:1.2vh}#tablo li{padding:1.3vh 8px;font-size:clamp(12px,1.5vw,18px)}
+ #form input{padding:7px;font-size:14px}#form button{padding:7px 9px}
+}
+
+
+/* TEMA: Stadyum gecesi (lacivert + neon) */
+body{background:radial-gradient(ellipse at 50% -15%,#24479e,#0b1a4d 50%,#040a24 100%) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 34% 55% at 10% -5%,#ffffff2e,transparent 70%),radial-gradient(ellipse 34% 55% at 90% -5%,#ffffff2e,transparent 70%),radial-gradient(ellipse 60% 20% at 50% 112%,#35e0ff22,transparent 70%)}
+h1{text-shadow:0 0 22px #35e0ff77,0 4px 0 #0008}h1 i{color:#35e0ff;text-shadow:0 0 24px #35e0ffaa,0 4px 0 #0008}
+#kagit{border:3px solid #35e0ff;box-shadow:0 0 34px #35e0ff88,inset 0 0 26px #35e0ff22;background:#020716}
+#odul{background:#35e0ff;color:#04122e;box-shadow:0 0 14px #35e0ff99}
+#mesaj{background:linear-gradient(#7aeeff,#25b9e6);color:#04122e;box-shadow:0 4px 0 #0b6f93,0 0 22px #35e0ff66}
+.bar{background:#ffffff1f}.bar i{background:linear-gradient(90deg,#35e0ff,#7affd4)}
+#sure{border:2px solid #35e0ff66}
+#kutular b{background:linear-gradient(#ffffff,#d9ecff);color:#0b1a4d;box-shadow:0 4px 0 #6f9bd6,0 0 10px #35e0ff44}
+#metin{color:#bff1ff}
+#seri{color:#7aeeff}
+#tablo li{background:#ffffff1a;border:1px solid #35e0ff33}
+#destek li{border-color:#35e0ff55;background:#35e0ff1f}
+#durum{background:#35e0ff22;border:1px solid #35e0ff55}
+#kurulum{background:#0a1a4daa;border:1px solid #35e0ff44}
+button{background:#35e0ff;color:#04122e}#ayar button,#sifirla{background:#ffffff22;color:#fff}
+h2{color:#bff1ff}
+/* LOGO */
+h1.logo{display:flex;flex-direction:column;align-items:center;gap:.35em;font-style:italic;font-weight:900;line-height:1;letter-spacing:0;font-size:clamp(24px,min(3.6vw,8.6vh),58px);text-shadow:none;margin:.1em 0 .2em;transform:rotate(-1.5deg)}
+h1.logo .satir{display:flex;align-items:center;justify-content:center;gap:.2em;max-width:100%}
+h1.logo .bil{font-size:1.2em;color:#fff;letter-spacing:.02em;text-shadow:0 .03em 0 #dbe8ff,0 .06em 0 #a9c1ee,0 .09em 0 #7b9ad6,0 .12em 0 #4d6db8,0 .15em 0 #0b1a4d,0 .22em .22em #000a,0 0 .55em #35e0ff77}
+h1.logo .top{font-size:.95em;display:inline-block;animation:don 7s linear infinite;filter:drop-shadow(0 0 .3em #35e0ffcc)}
+h1.logo .bak{position:relative;overflow:hidden;color:#04122e;background:linear-gradient(#a4f3ff,#25b9e6 70%,#1894c4);padding:.03em .3em .09em;transform:skewX(-9deg);border-radius:.14em;border:.05em solid #effcff;box-shadow:0 .08em 0 #0b6f93,0 0 .7em #35e0ffbb;letter-spacing:.05em;animation:nabiz 2.4s ease-in-out infinite}
+h1.logo .bak::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-45%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);animation:isik 3.4s ease-in-out infinite}
+h1.logo .alt{font-size:.27em;letter-spacing:.32em;font-style:normal;font-weight:800;color:#bff1ff;text-shadow:0 0 .8em #35e0ff99;white-space:nowrap}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes isik{0%,35%{left:-45%}100%{left:145%}}
+@keyframes nabiz{0%,100%{box-shadow:0 .08em 0 #0b6f93,0 0 .5em #35e0ff88}50%{box-shadow:0 .08em 0 #0b6f93,0 0 1em #35e0ffee}}
+/* Başlıklar */
+h2{display:flex;align-items:center;gap:.6em;letter-spacing:.06em;text-transform:uppercase;font-weight:900}
+h2::before,h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#35e0ffaa);border-radius:2px}h2::after{transform:scaleX(-1)}
+#tur{background:#35e0ff22;border:1px solid #35e0ff66;border-radius:20px;padding:4px 12px;font-size:.85em;letter-spacing:.05em}
+/* TEMA: Retro skorbord (siyah + kehribar LED) */
+body.skor{--k:#ffb000;font-family:ui-monospace,"SF Mono","Courier New",monospace;background:radial-gradient(ellipse at 50% 40%,#1a1200,#070500 75%) fixed}
+body.skor::before{background:radial-gradient(#ffb0001a 1px,transparent 1.6px) 0 0/6px 6px,repeating-linear-gradient(0deg,transparent 0 3px,#00000030 3px 4px)}
+body.skor h1.logo .bil{font-style:normal;color:#ffb000;font-family:ui-monospace,"Courier New",monospace;letter-spacing:.06em;text-shadow:0 0 .35em #ffb000cc,0 0 1em #ff880088,0 .05em 0 #7a4a00}
+body.skor h1.logo .bak{font-family:ui-monospace,"Courier New",monospace;transform:none;background:#100a00;color:#ffb000;border:.06em solid #ffb000;border-radius:.1em;letter-spacing:.12em;text-shadow:0 0 .4em #ffb000cc;box-shadow:inset 0 0 .6em #ffb00044,0 0 .8em #ffb00077;animation:none}
+body.skor h1.logo .bak::after{background:linear-gradient(100deg,transparent,#ffb00055,transparent)}
+body.skor h1.logo .alt{color:#ffb000;font-family:ui-monospace,"Courier New",monospace;text-shadow:0 0 .8em #ffb000aa}
+body.skor h1.logo .top{filter:drop-shadow(0 0 .3em #ffb000cc)}
+body.skor #kagit{border:6px ridge #5b5b5b;background:#000;box-shadow:0 0 0 3px #141414,0 12px 30px #000,inset 0 0 30px #ffb00018}
+body.skor #odul{background:#100a00;color:#ffb000;border:1px solid #ffb000;box-shadow:0 0 12px #ffb00066;font-family:inherit;text-shadow:0 0 6px #ffb000}
+body.skor #mesaj{background:#100a00;color:#ffb000;border:2px solid #ffb000;border-radius:8px;box-shadow:inset 0 0 20px #ffb00033,0 0 16px #ffb00055;text-shadow:0 0 8px #ffb000;font-family:inherit;letter-spacing:.03em}
+body.skor .bar{background:#1a1200;border:1px solid #6b4a00}
+body.skor .bar i{background:repeating-linear-gradient(90deg,#ffb000 0 8px,transparent 8px 11px);box-shadow:0 0 10px #ffb000aa}
+body.skor #sure{border:2px solid #6b4a00}
+body.skor #kutular b{background:#100a00;color:#ffb000;border:2px solid #5a3d00;border-radius:6px;box-shadow:inset 0 0 14px #000,0 0 12px #ffb00033;text-shadow:0 0 10px #ffb000;font-family:inherit}
+body.skor #metin{color:#ffcf5c;text-shadow:0 0 8px #ffb00088}
+body.skor #seri{color:#ffd36b;text-shadow:0 0 10px #ffb000}
+body.skor h2{color:#ffb000;text-shadow:0 0 8px #ffb00088}
+body.skor h2::before,body.skor h2::after{background:linear-gradient(90deg,transparent,#ffb000aa)}
+body.skor #tablo li{background:#100a00;color:#ffb000;border:1px solid #5a3d00;border-radius:6px;text-shadow:0 0 8px #ffb00088}
+body.skor #tablo li:nth-child(1){background:#ffb000;color:#120c00;text-shadow:none;border-color:#ffd36b}
+body.skor #tablo li:nth-child(2){background:#7a5500;color:#ffe3a0;text-shadow:none}
+body.skor #tablo li:nth-child(3){background:#4d3500;color:#ffd27a;text-shadow:none}
+body.skor #destek li{background:#100a00;color:#ffb000;border:1px solid #5a3d00}
+body.skor #tur,body.skor #durum{background:#100a00;color:#ffb000;border:1px solid #6b4a00}
+body.skor #kurulum{background:#100a00;border:1px solid #6b4a00}
+body.skor button{background:#ffb000;color:#120c00;font-family:inherit}
+body.skor #ayar button,body.skor #sifirla{background:#1a1200;color:#ffb000;border:1px solid #6b4a00}
+body.skor #destekmsg{background:#100a00;color:#ffb000;border:2px solid #ffb000;box-shadow:0 0 20px #ffb00077,inset 0 0 16px #ffb00033;text-shadow:0 0 8px #ffb000}
+body.skor #destekmsg{font-size:clamp(12px,1.3vw,17px);padding:8px 14px}body.skor #mesaj{font-size:clamp(12px,1.3vw,17px)}body.skor #tablo li{font-size:clamp(12px,1.3vw,16px)}body.skor #ayar button{font-size:10px;padding:6px 8px}
+/* Süre azalırken titreme */
+@keyframes titre{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-.4deg)}50%{transform:translate(3px,-2px) rotate(.4deg)}75%{transform:translate(-2px,-3px) rotate(-.2deg)}}
+@keyframes kirmizi{0%,100%{box-shadow:0 0 22px #ff3b3b88}50%{box-shadow:0 0 52px #ff3b3bee}}
+body.son10 #kagit{border-color:#ff4d4d;animation:titre .3s linear infinite,kirmizi .6s ease-in-out infinite}
+body.son10 #sure i{background:#ff5a5a}
+body.son10 #kutular b{box-shadow:0 4px 0 #ff9b9b}
+body.son3 #kagit{animation:titre .12s linear infinite,kirmizi .3s ease-in-out infinite}
+/* Destekçiye teşekkür */
+#destekmsg{left:10px;right:10px;top:12px;max-width:none;width:fit-content;margin:0 auto;text-align:center;white-space:pre-line;line-height:1.25;font-size:clamp(15px,1.9vw,26px);padding:10px 18px;border-radius:16px;background:linear-gradient(#ff9fd0,#ff5aa5);box-shadow:0 6px 24px #000a,0 0 24px #ff7ab8aa;border:2px solid #fff8;animation:cik .45s cubic-bezier(.2,1.6,.4,1)}
+/* Bilenin ismi */
+#kazanan{background:linear-gradient(110deg,#ffd84d 20%,#fff6b8 45%,#ffd84d 70%);background-size:220% 100%;border:3px solid #fff;box-shadow:0 8px 34px #000a,0 0 40px #ffd84dcc;animation:cik .5s cubic-bezier(.2,1.6,.4,1),parla 1.6s linear infinite;gap:4px}
+#kazanan span{font-size:clamp(12px,1.5vw,20px);letter-spacing:2px;font-weight:900}
+#kazanan b{font-size:clamp(28px,3.8vw,50px);line-height:1.05;animation:zipla .7s ease-in-out infinite alternate;text-shadow:0 3px 0 #fff9}
+#kazanan em{font-size:clamp(12px,1.4vw,19px)}
+@keyframes zipla{from{transform:scale(1) rotate(-1.5deg)}to{transform:scale(1.1) rotate(1.5deg)}}
+@keyframes parla{to{background-position:-220% 0}}
+.kf{position:absolute;top:-16px;width:9px;height:15px;z-index:3;animation:dus linear forwards;pointer-events:none}
+@keyframes dus{to{transform:translateY(110vh) rotate(720deg)}}
+#seri{text-align:center;font-weight:900;color:#ffd84d;font-size:clamp(14px,1.8vw,22px);text-shadow:0 2px 0 #0007;animation:cik .4s ease-out}#seri:empty{display:none}
+</style></head><body><main>
+<div id="kurulum"><b>📷 Futbolcu fotoğraflarını seç</b><input type="file" id="dosyalar" accept="image/*" multiple><div id="liste"></div><datalist id="oyuncular"></datalist><button type="button" id="basla">Oyunu başlat</button><span id="uyari"></span></div>
+<div id="oyun">
+<section id="sol"><div id="kagit"><img id="foto" alt=""><div id="odul"></div><div id="yanlis"></div><div id="destekmsg"></div><div id="kazanan"><span>🏆 İlk bilen</span><b></b><em></em></div></div></section>
+<section id="orta"><h1 class="logo"><span class="satir"><span class="top">⚽</span><span class="bil">BİL</span><span class="bak">BAKALIM</span></span><span class="alt">✦ FUTBOLCU TAHMİN YARIŞMASI ✦</span></h1><div id="mesaj"></div>
+<header><span id="tur"></span><span id="durum">Deneme modu</span></header>
+<div class="bar" id="sure"><i></i></div>
+<div id="kutular"></div><div id="metin"></div><div id="seri"></div></section>
+<aside><h2>🏆 Şampiyonlar</h2><ol id="tablo"></ol><h2 style="font-size:14px">💛 Destekçiler</h2><ol id="destek"></ol>
+<div id="form"><input id="tahmin" placeholder="Deneme tahmini yaz" autocomplete="off"><button type="button" id="gonder">Gönder</button></div>
+<div id="ayar"><button type="button" id="sesdugme">🔊 Ses açık</button><button type="button" id="temadugme">🎨 Tema</button><button id="sifirla">Puanları sıfırla</button></div></aside>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+// [ad, fotoğraf, kabul edilen diğer yazımlar]
+let OYUNCULAR=[];
+const DIGER={'Vinicius Junior':['vinicius','vini'],'Cristiano Ronaldo':['cristiano','cr7'],'Lautaro Martinez':['lautaro'],'Muhammed Salah':['mohamed salah','muhammed','salah'],'Lamine Yamal':['lamine'],'Torreira':['toreira'],'Ederson':['edersin'],'Guendouzi':['gundouzi'],'Oh Hyeongyu':['hyeon gyu','oh hyeon gyu','hyeon','oh hyeon'],'Khvicha Kvaratskhelia':['kvara','kvaratskelia','kvaraskhelia','kvaratshkelia','kvicha'],'Barış Alper Yılmaz':['baris alper'],'Bafetimbi Gomis':['gomis','gemisi','gemis'],'Ibrahimovic':['zlatan','ibra','ibrahimović'],'Hakan Çalhanoğlu':['hakan','calhanoglu','calanoglu'],'Ferdi Kadıoğlu':['ferdi','kadioglu'],'Alex':['alex de souza','alex de sauza'],'Deniz Undav':['ondan','deniz ondan','undav'],'Gheorghe Hagi':['hagi','george hagi','georghe hagi'],'Nathan Ake':['nathan','ake'],'Van Persie':['persie','robin van persie','vanpersie'],'Trossard':['leandro trossard'],'Mert Hakan Yandaş':['mert hakan','yandas'],'Dia Saba':['saba','diyar saba'],'Tuncay Şanlı':['tuncay','sanli'],'Wesley Sneijder':['sneijder','sneider','snayder'],'Vedat Muriqi':['muriqi','vedat','muric'],'Oosterwolde':['osterwolde','jayden','oosterwold'],'İrfan Can Kahveci':['irfancan','irfan can','irfan','kahveci'],'Yunus Akgün':['yunus','akgun'],'Jude Bellingham':['jude','belingham'],'Diomande':['diomand','yan diomande'],'Ernest Muçi':['muci','ernest']};
+// Sesler (dosya gerekmez)
+let ses,sesAcik=true,sonTik=-1;
+function sesAc(){try{ses||=new(window.AudioContext||window.webkitAudioContext)();ses.resume()}catch{}}
+function nota(f,gecikme,sure,tip='sine',g=.3){if(!ses||!sesAcik)return;const t=ses.currentTime+gecikme,o=ses.createOscillator(),k=ses.createGain();o.type=tip;o.frequency.value=f;k.gain.setValueAtTime(.0001,t);k.gain.exponentialRampToValueAtTime(g,t+.008);k.gain.exponentialRampToValueAtTime(.0001,t+sure);o.connect(k).connect(ses.destination);o.start(t);o.stop(t+sure+.05)}
+function tik(g){const kalan=SURE-g,adim=Math.floor(kalan<=10?g*2:g);if(adim===sonTik)return;sonTik=adim;nota(adim%2?1500:1100,0,.05,'square',kalan<=10?.22:.12)}
+function zafer(){[523,659,784,1047].forEach((f,i)=>nota(f,i*.11,.25,'triangle'));[1047,1319,1568].forEach(f=>nota(f,.48,.9,'triangle',.18));[2093,2637,3136].forEach((f,i)=>nota(f,.6+i*.08,.3,'sine',.1))}
+document.addEventListener('pointerdown',sesAc);
+const SURE=45, BEKLE=6;
+const tr=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/\p{M}|['’]/gu,'').replace(/-/g,' ').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+// En az 4 harf; 6+ harfte 1, 11+ harfte 2 yazım hatası kabul
+const esles=(t,c)=>{c=tr(c);if(c.length<4)return false;if(c===t)return true;const m=c.length>=11?2:c.length>=6?1:0;return m>0&&Math.abs(c.length-t.length)<=m&&lev(c,t)<=m};
+const KUFUR_TAM=new Set(['amk','aq','amq','pic','mk','sg']);
+const KUFUR_PARCA=['orospu','yarrak','yarak','siktir','sikeyim','sikerim','sikik','gotveren','gotunu','piclik','pezevenk','ibne','gavat','kahpe','amcik','amcuk','aminakoy','aminakod','fuck','shit','bitch','nigg','cunt','porn'];
+const kufur=s=>{const t=tr(String(s||'')).replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/@/g,'a').replace(/[^a-z ]/g,'');return t.split(' ').some(w=>KUFUR_TAM.has(w))||KUFUR_PARCA.some(x=>t.replace(/ /g,'').includes(x))};
+let puan={};try{puan=JSON.parse(localStorage.futbolcubil)||{}}catch{}
+let deste=[],kelime,tur=1,no=0,bas,sonHarf,deger,acik,bitti,yanlislar;
+function karistir(){const a=[...OYUNCULAR];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function yeni(){
+ if(++no>5){no=1;tur++}
+ if(!deste.length)deste=karistir();
+ kelime=deste.pop();bas=performance.now();deger=12;odul();acik=new Set();sonHarf=bas;$('metin').textContent='';bitti=false;sonTik=-1;yanlislar=[];$('kazanan').style.display='none';
+ $('tur').textContent=`${tur}. tur • Soru ${no}/5`;$('yanlis').textContent='';kaynak=new Image();kaynak.src=kelime[1];sonAdim=-1;$('foto').src=BOS;
+ $('mesaj').textContent='Bu futbolcu kim? Tahminini yoruma yaz';kutular();
+}
+function odul(){$('odul').textContent=`İlk bilen ${deger} puan alır`}
+function kutular(){$('kutular').replaceChildren(...[...kelime[0]].map((h,i)=>{const b=document.createElement('b');if(h===' ')b.style.visibility='hidden';b.textContent=bitti||acik.has(i)?h.toLocaleUpperCase('tr'):'';return b}))}
+let seriId=null,seri=0;
+function seriGoster(){$('seri').textContent=seri>1?`🔥 ${seri} SERİ: ${puan[seriId]?.ad||''}`:''}
+const SEVINC=['EFSANE!','ÇOK HIZLI!','ŞAMPİYON!','MAŞALLAH!','BOMBA GİBİ!','TEBRİKLER!','NASIL BİLDİN!'];
+function konfeti(){const k=$('kagit');for(let i=0;i<46;i++){const e=document.createElement('i');e.className='kf';e.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s;transform:rotate(${Math.random()*360}deg)`;k.append(e);setTimeout(()=>e.remove(),4200)}}
+function tesekkur(){[784,988,1175,1568].forEach((f,i)=>nota(f,i*.09,.3,'sine',.2))}
+const BOS='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',ADIM=10;
+let kaynak=new Image(),sonAdim=-1;const kanvas=document.createElement('canvas');
+// Fotoğraf bulanık değil, piksel piksel açılır: kareler küçüldükçe netleşir
+function ciz(oran){const adim=Math.min(ADIM,Math.floor(oran*ADIM));if(adim===sonAdim||!kaynak.complete||!kaynak.naturalWidth)return;sonAdim=adim;const f=$('foto');
+ if(adim>=ADIM){f.style.imageRendering='auto';f.src=kelime[1];return}
+ const w=Math.max(4,Math.round(10*Math.pow(kaynak.naturalWidth/10,adim/ADIM))),h=Math.max(4,Math.round(w*kaynak.naturalHeight/kaynak.naturalWidth));
+ kanvas.width=w;kanvas.height=h;const x=kanvas.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(kaynak,0,0,w,h);f.style.imageRendering='pixelated';f.src=kanvas.toDataURL()}
+function tablo(){$('tablo').replaceChildren(...Object.values(puan).sort((a,b)=>b.p-a.p).slice(0,5).map(o=>{const li=document.createElement('li');li.textContent=`${o.ad} — ${o.p} puan`;return li}))}
+let destek={};try{destek=JSON.parse(localStorage.futbolcudestek)||{}}catch{}
+function destekTablo(){$('destek').replaceChildren(...Object.values(destek).sort((a,b)=>b.e-a.e).slice(0,3).map(o=>{const li=document.createElement('li');li.textContent=`💛 ${o.ad} — ${o.e} 💎`;return li}))}
+function destekle(id,ad,elmas){if(kufur(ad))ad='İzleyici';const o=destek[id]||={ad,e:0};o.ad=ad;o.e+=elmas||0;try{localStorage.futbolcudestek=JSON.stringify(destek)}catch{}destekTablo();
+ const m=$('destekmsg');m.textContent=`💛 Teşekkürler ${ad}!${elmas?`\n${elmas} 💎 desteğin için çok sağ ol`:''}`;m.style.display='none';void m.offsetWidth;m.style.display='block';tesekkur();clearTimeout(destekle.t);destekle.t=setTimeout(()=>m.style.display='none',5500)}
+function bitir(mesaj){document.body.classList.remove('son10','son3');bitti=true;kutular();ciz(1);$('mesaj').textContent=mesaj;setTimeout(yeni,BEKLE*1000)}
+function yorum(id,ad,metin){
+ if(!kelime||bitti)return;if(kufur(ad))ad='İzleyici';const t=tr(metin).replace(/[.!?]+$/,'');
+ if([kelime[0],...kelime[2]].some(c=>esles(t,c))){if(id===seriId)seri++;else{seriId=id;seri=1}const bonus=seri>1?Math.min(seri-1,5)*2:0;const o=puan[id]||={ad,p:0};o.ad=ad;o.p+=deger+bonus;try{localStorage.futbolcubil=JSON.stringify(puan)}catch{}tablo();const z=$('kazanan');z.querySelector('span').textContent='🏆 İLK BİLEN • '+SEVINC[Math.random()*SEVINC.length|0];z.querySelector('b').textContent=ad;z.querySelector('em').textContent=`${kelime[0]} • +${deger+bonus} puan`+(seri>1?` • 🔥 ${seri} seri (+${bonus} bonus)`:'');z.style.display='none';void z.offsetWidth;z.style.display='flex';konfeti();zafer();seriGoster();bitir(`🎉🔥 ${ad} bildi! ${kelime[0]} (+${deger+bonus})`)}
+ else if(/^[a-z ]{2,20}$/.test(t)&&!kufur(t)&&!yanlislar.includes(t)){yanlislar=[t,...yanlislar].slice(0,4);$('yanlis').textContent=yanlislar.join('  ')}
+}
+function dongu(){
+ if(!bitti){const n=performance.now(),g=(n-bas)/1000;
+  $('sure').firstChild.style.width=Math.max(0,100-g/SURE*100)+'%';document.body.classList.toggle('son10',SURE-g<=10);document.body.classList.toggle('son3',SURE-g<=3);
+  if(n-sonHarf>=9000&&deger>4){sonHarf+=9000;deger-=2;odul();const k=[...kelime[0]].map((h,x)=>h===' '||acik.has(x)?-1:x).filter(x=>x>=0);if(k.length>2){acik.add(k[Math.random()*k.length|0]);kutular()}}
+  if(g>=SURE/2&&kelime[3])$('metin').textContent='💡 '+kelime[3];
+  if(g<SURE)tik(g);
+  ciz(Math.min(1,g/(SURE*.6)));
+  if(g>=SURE){seriId=null;seri=0;seriGoster()}if(g>=SURE)bitir(`⏰ Süre bitti! Cevap: ${kelime[0]}`)}
+ requestAnimationFrame(dongu)
+}
+const yolla=()=>{yorum('deneme','Deneme',$('tahmin').value);$('tahmin').value=''};
+$('gonder').onclick=yolla;$('tahmin').onkeydown=e=>{if(e.key==='Enter')yolla()};
+$('sesdugme').onclick=()=>{sesAcik=!sesAcik;$('sesdugme').textContent=sesAcik?'🔊 Ses açık':'🔇 Ses kapalı'};
+const TEMA_ADLARI=['Stadyum gecesi','Retro skorbord'];let temaNo=0;try{temaNo=+localStorage.futbolcutema||0}catch{}
+function temaUygula(){document.body.classList.toggle('skor',temaNo===1);$('temadugme').textContent='🎨 '+TEMA_ADLARI[temaNo]}
+function temaDegis(){temaNo=(temaNo+1)%TEMA_ADLARI.length;try{localStorage.futbolcutema=temaNo}catch{}temaUygula()}
+temaUygula();$('temadugme').onclick=temaDegis;
+document.addEventListener('keydown',e=>{if((e.key==='t'||e.key==='T')&&!/INPUT|TEXTAREA/.test(e.target.tagName))temaDegis()});
+$('sifirla').onclick=()=>{seriId=null;seri=0;seriGoster();puan={};try{delete localStorage.futbolcubil;delete localStorage.futbolcudestek}catch{}destek={};tablo();destekTablo()};
+if(location.protocol.startsWith('http')){
+ const es=new EventSource('/olaylar');
+ es.onmessage=e=>{const d=JSON.parse(e.data);
+  if(d.tip==='yorum')yorum(d.id,d.ad,d.metin);else if(d.tip==='hediye')destekle(d.id,d.ad,d.elmas);
+  else{$('durum').textContent=d.bagli?'🟢 Bağlı':'🔴 Yayın bekleniyor';$('form').style.display=d.bagli?'none':'flex';$('ayar').style.display=d.bagli?'none':'flex'}};
+}
+
+// Hazır futbolcu listesi: adın ilk harflerini yaz, öneri çıksın; seçince ipucu otomatik dolar
+const ULKE={ar:'Arjantinli',br:'Brezilyalı',fr:'Fransız',es:'İspanyol',pt:'Portekizli',en:'İngiliz',de:'Alman',nl:'Hollandalı',be:'Belçikalı',it:'İtalyan',hr:'Hırvat',uy:'Uruguaylı',tr:'Milli',ba:'Bosnalı',rs:'Sırp',pl:'Polonyalı',ma:'Faslı',ci:'Fildişili',ng:'Nijeryalı',ro:'Romen',cm:'Kamerunlu',co:'Kolombiyalı',at:'Avusturyalı',sn:'Senegalli',dz:'Cezayirli',kr:'Güney Koreli',jp:'Japon',gh:'Ganalı',ga:'Gabonlu',se:'İsveçli',dk:'Danimarkalı',no:'Norveçli',ch:'İsviçreli',ge:'Gürcü',mx:'Meksikalı',cl:'Şilili',us:'Amerikalı',wl:'Gallı',sc:'İskoç',cz:'Çek',ua:'Ukraynalı',ru:'Rus'};
+const POZ={k:'kaleci',s:'stoper',b:'bek',o:'orta saha',y:'oyun kurucu',a:'kanat oyuncusu',f:'golcü',h:'hücum oyuncusu'};
+const LISTE=`Kylian Mbappe|fr|f
+Antoine Griezmann|fr|f
+Karim Benzema|fr|f
+Paul Pogba|fr|o
+N'Golo Kante|fr|o
+Aurelien Tchouameni|fr|o
+Eduardo Camavinga|fr|o
+Ousmane Dembele|fr|a
+Michael Olise|fr|a
+Marcus Thuram|fr|f
+Olivier Giroud|fr|f
+Raphael Varane|fr|s
+William Saliba|fr|s
+Theo Hernandez|fr|b
+Mike Maignan|fr|k
+Hugo Lloris|fr|k
+Zinedine Zidane|fr|y
+Thierry Henry|fr|f
+Franck Ribery|fr|a
+Allan Saint-Maximin|fr|a
+Nicolas Anelka|fr|f
+Pedri|es|o
+Gavi|es|o
+Rodri|es|o
+Dani Olmo|es|y
+Nico Williams|es|a
+Alvaro Morata|es|f
+Sergio Ramos|es|s
+Gerard Pique|es|s
+Andres Iniesta|es|o
+Xavi|es|o
+Sergio Busquets|es|o
+Iker Casillas|es|k
+David de Gea|es|k
+Dani Carvajal|es|b
+Marc Cucurella|es|b
+Fabian Ruiz|es|o
+David Villa|es|f
+Fernando Torres|es|f
+Cesc Fabregas|es|o
+Carles Puyol|es|s
+Xabi Alonso|es|o
+Raul|es|f
+Jude Bellingham|en|o
+Phil Foden|en|y
+Bukayo Saka|en|a
+Declan Rice|en|o
+Jack Grealish|en|a
+Raheem Sterling|en|a
+Marcus Rashford|en|a
+Trent Alexander-Arnold|en|b
+John Stones|en|s
+Harry Maguire|en|s
+Kyle Walker|en|b
+Jordan Pickford|en|k
+Wayne Rooney|en|f
+David Beckham|en|o
+Steven Gerrard|en|o
+Cole Palmer|en|y
+Jadon Sancho|en|a
+Mason Mount|en|o
+Kai Havertz|de|o
+Jamal Musiala|de|y
+Florian Wirtz|de|y
+Toni Kroos|de|o
+Joshua Kimmich|de|o
+Thomas Muller|de|f
+Leroy Sane|de|a
+Antonio Rudiger|de|s
+Marc-Andre ter Stegen|de|k
+Mesut Ozil|de|y
+Ilkay Gundogan|de|o
+Serge Gnabry|de|a
+Mario Gomez|de|f
+Bruno Fernandes|pt|y
+Bernardo Silva|pt|o
+Joao Felix|pt|f
+Ruben Dias|pt|s
+Diogo Jota|pt|f
+Rafael Leao|pt|a
+Vitinha|pt|o
+Joao Cancelo|pt|b
+Pepe|pt|s
+Diogo Costa|pt|k
+Rafa Silva|pt|a
+Ricardo Quaresma|pt|a
+Nelson Semedo|pt|b
+Angel Di Maria|ar|a
+Paulo Dybala|ar|f
+Julian Alvarez|ar|f
+Enzo Fernandez|ar|o
+Alexis Mac Allister|ar|o
+Emiliano Martinez|ar|k
+Rodrigo De Paul|ar|o
+Cristian Romero|ar|s
+Sergio Aguero|ar|f
+Carlos Tevez|ar|f
+Gonzalo Higuain|ar|f
+Raphinha|br|a
+Rodrygo|br|a
+Casemiro|br|o
+Alisson|br|k
+Marquinhos|br|s
+Richarlison|br|f
+Gabriel Jesus|br|f
+Bruno Guimaraes|br|o
+Lucas Paqueta|br|o
+Endrick|br|f
+Thiago Silva|br|s
+Dani Alves|br|b
+Marcelo|br|b
+Ronaldinho|br|y
+Kaka|br|y
+Roberto Carlos|br|b
+Roberto Firmino|br|f
+Eder Militao|br|s
+Gabriel Martinelli|br|a
+Alex de Souza|br|y
+Frenkie de Jong|nl|o
+Cody Gakpo|nl|a
+Memphis Depay|nl|f
+Xavi Simons|nl|y
+Denzel Dumfries|nl|b
+Matthijs de Ligt|nl|s
+Wesley Sneijder|nl|y
+Robin van Persie|nl|f
+Arjen Robben|nl|a
+Dries Mertens|be|a
+Romelu Lukaku|be|f
+Thibaut Courtois|be|k
+Eden Hazard|be|a
+Jeremy Doku|be|a
+Michy Batshuayi|be|f
+Gianluigi Donnarumma|it|k
+Federico Chiesa|it|a
+Nicolo Barella|it|o
+Jorginho|it|o
+Marco Verratti|it|o
+Gianluigi Buffon|it|k
+Andrea Pirlo|it|o
+Francesco Totti|it|y
+Alessandro Del Piero|it|f
+Ciro Immobile|it|f
+Giorgio Chiellini|it|s
+Luka Modric|hr|o
+Ivan Rakitic|hr|o
+Mateo Kovacic|hr|o
+Josko Gvardiol|hr|s
+Dominik Livakovic|hr|k
+Luis Suarez|uy|f
+Edinson Cavani|uy|f
+Federico Valverde|uy|o
+Darwin Nunez|uy|f
+Diego Godin|uy|s
+Hakan Çalhanoğlu|tr|o
+Kenan Yıldız|tr|f
+Merih Demiral|tr|s
+Uğurcan Çakır|tr|k
+Mert Günok|tr|k
+Çağlar Söyüncü|tr|s
+Ferdi Kadıoğlu|tr|b
+Kerem Aktürkoğlu|tr|a
+Barış Alper Yılmaz|tr|f
+Cenk Tosun|tr|f
+Burak Yılmaz|tr|f
+Arda Turan|tr|o
+Hamit Altıntop|tr|o
+Emre Belözoğlu|tr|o
+Hakan Şükür|tr|f
+Rüştü Reçber|tr|k
+Semih Kılıçsoy|tr|f
+Abdülkerim Bardakcı|tr|s
+Zeki Çelik|tr|b
+Yusuf Yazıcı|tr|y
+Cengiz Ünder|tr|a
+Altay Bayındır|tr|k
+Can Uzun|tr|y
+Salih Özcan|tr|o
+Okay Yokuşlu|tr|o
+Tugay Kerimoğlu|tr|o
+Yunus Akgün|tr|a
+Eren Elmalı|tr|b
+Edin Dzeko|ba|f
+Dusan Tadic|rs|y
+Sebastian Szymanski|pl|y
+Youssef En-Nesyri|ma|f
+Didier Drogba|ci|f
+Jay-Jay Okocha|ng|y
+Gheorghe Hagi|ro|y
+Vincent Aboubakar|cm|f
+Jhon Duran|co|f
+Sofyan Amrabat|ma|o
+Marko Arnautovic|at|f
+Sadio Mane|sn|a
+Riyad Mahrez|dz|a
+Son Heung-min|kr|a
+Kaoru Mitoma|jp|a
+Takefusa Kubo|jp|a
+Kim Min-jae|kr|s
+Samuel Eto'o|cm|f
+Yaya Toure|ci|o
+Kalidou Koulibaly|sn|s
+Edouard Mendy|sn|k
+Yassine Bounou|ma|k
+Ademola Lookman|ng|a
+Thomas Partey|gh|o
+Mohammed Kudus|gh|a
+Pierre-Emerick Aubameyang|ga|f
+Wilfried Zaha|ci|a
+Ismaila Sarr|sn|a
+Nicolas Jackson|sn|f
+Wojciech Szczesny|pl|k
+Zlatan Ibrahimovic|se|f
+Alexander Isak|se|f
+Viktor Gyokeres|se|f
+Christian Eriksen|dk|y
+Rasmus Hojlund|dk|f
+Martin Odegaard|no|y
+Granit Xhaka|ch|o
+Manuel Akanji|ch|s
+Dusan Vlahovic|rs|f
+Aleksandar Mitrovic|rs|f
+Sergej Milinkovic-Savic|rs|o
+Luka Jovic|rs|f
+Khvicha Kvaratskhelia|ge|a
+Radamel Falcao|co|f
+James Rodriguez|co|y
+Luis Diaz|co|a
+Hirving Lozano|mx|a
+Guillermo Ochoa|mx|k
+Alexis Sanchez|cl|f
+Arturo Vidal|cl|o
+Christian Pulisic|us|a
+Gareth Bale|wl|a
+Scott McTominay|sc|o
+Andrew Robertson|sc|b
+Pavel Nedved|cz|o
+Andriy Shevchenko|ua|f
+Oleksandr Zinchenko|ua|b
+Mykhailo Mudryk|ua|a
+Patrick Vieira|fr|o
+Rayan Cherki|fr|y
+Marco Asensio|es|h
+Aleksey Batrakov|ru|o`.split('\n').map(l=>{const[a,u,p]=l.split('|');return{ad:a,ip:`${ULKE[u]} ${POZ[p]}`}});
+const bul=v=>{const t=tr(v);return LISTE.find(o=>tr(o.ad)===t)};
+$('oyuncular').replaceChildren(...LISTE.map(o=>{const e=document.createElement('option');e.value=o.ad;return e}));
+// Albüm: fotoğraflar bu tarayıcıda saklanır
+const db=new Promise((ok,hata)=>{try{const q=indexedDB.open('futbolcubil',1);q.onupgradeneeded=()=>q.result.createObjectStore('album');q.onsuccess=()=>ok(q.result);q.onerror=()=>hata(q.error)}catch(e){hata(e)}});
+db.catch(()=>{});
+async function kaydet(){const v=[...$('liste').children].map(d=>({foto:d.querySelector('img').src,ad:d.querySelector('.ad').value,ip:d.querySelector('.ip').value}));
+ try{const t=(await db).transaction('album','readwrite');t.objectStore('album').put(v,'liste');await new Promise((ok,h)=>{t.oncomplete=ok;t.onabort=t.onerror=h});$('uyari').textContent=`✅ ${v.length} fotoğraf kayıtlı`}
+ catch{$('uyari').textContent='⚠️ Bu tarayıcı fotoğrafları kaydedemedi.'}}
+function satir(foto,adi='',ipucu=''){const d=document.createElement('div'),im=new Image(),k=document.createElement('span'),ad=document.createElement('input'),ip=document.createElement('input'),sil=document.createElement('button');
+ im.src=foto;ad.className='ad';ad.setAttribute('list','oyuncular');ad.placeholder='Adı yazmaya başla, öneri çıkar';ad.value=adi;ip.className='ip';ip.placeholder='İpucu (isteğe bağlı)';ip.value=ipucu;const h=bul(adi);if(h){ad.value=h.ad;if(!ipucu)ip.value=h.ip}
+ k.style.cssText='display:flex;flex-direction:column;gap:4px;flex:1;min-width:0';sil.type='button';sil.textContent='✕';
+ ad.onchange=()=>{const h=bul(ad.value);if(h){ad.value=h.ad;if(!ip.value)ip.value=h.ip}kaydet()};ip.onchange=kaydet;sil.onclick=()=>{d.remove();kaydet()};k.append(ad,ip);d.append(im,k,sil);$('liste').append(d)}
+const kucult=f=>new Promise((ok,h)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const o=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*o;c.height=im.height*o;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.onerror=h;im.src=u});
+$('dosyalar').onchange=async e=>{for(const f of [...e.target.files]){try{const n=f.name.replace(/\.\w+$/,'').replace(/[_-]+/g,' ');satir(await kucult(f),/\d/.test(n)?'':n)}catch{}}e.target.value='';kaydet()};
+// Aynı fotoğraf farklı boyutta eklenmiş olsa da yakalar
+const iz=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;ok({oran:im.width/im.height,p:d})};im.onerror=()=>ok(null);im.src=src});
+const ayni=(a,b)=>a&&b&&Math.abs(a.oran-b.oran)<.03&&a.p.reduce((t,v,i)=>t+Math.abs(v-b.p[i]),0)/a.p.length<7;
+async function ayikla(v){const s=[];for(const o of v){const h=await iz(o.foto),e=s.find(x=>x.o.foto===o.foto||ayni(x.h,h));
+ if(!e){s.push({o:{...o},h});continue}e.o.ad=e.o.ad||o.ad;e.o.ip=e.o.ip||o.ip;if(HAZIR.some(x=>x.foto===o.foto))e.o.foto=o.foto}return s.map(x=>x.o)}
